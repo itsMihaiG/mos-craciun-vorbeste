@@ -1,0 +1,58 @@
+// Setările site-ului. Schimbă aici prețuri, date de contact și legăturile de plată.
+// Prețurile trebuie să fie la fel ca în server/app.py (PRET_VIDEO, PRET_APEL, PRET_MAGIC): acolo se încasează.
+window.CONFIG = {
+  brand: "Moș Crăciun Vorbește",
+  email: "", // adresa de contact din subsol, ex. "salut@domeniu.ro"
+  facebook: "", // linkul paginii de Facebook, pentru caseta „Scrieți-ne pe Facebook”
+
+  // MACHETĂ. Cât timp e true, site-ul arată date de EXEMPLU (nota Google, numărul de
+  // apeluri, recenziile, contorul) și o etichetă „Machetă” în colț.
+  // Înainte de lansare pune false și completează mai jos doar date reale.
+  demo: true,
+
+  program: "zilnic 9–21", // apare în caseta de Facebook din subsol: „Suntem disponibili …”
+
+  nota: null, // nota reală de pe Google, ex. 4.8
+  numarApeluri: null, // numărul real de apeluri, ex. "1 200+"
+
+  // Recenzii reale. Exemplu: { nume: "Client verificat", data: "12.12.2026", text: "…" }
+  recenzii: [],
+
+  // Garanția afișată lângă preț. Pune "" ca să dispară.
+  garantie: "Dacă Moșul nu ajunge la el, îți dăm banii înapoi.",
+
+  // Sunetul de la „Ascultă-l pe Moș Crăciun”. Înlocuiește cu înregistrarea unui apel adevărat (ex. "assets/apel-demo.mp3").
+  demoAudio: "assets/demo-audio.m4a",
+
+  // Produsele. Primul e cel mai ieftin (pragul de intrare), ultimul e pachetul avantajos.
+  // apel: true = Moșul sună (cere zi, oră, telefon). video: true = faci tu videoclipul și îl trimiți pe e-mail.
+  // inclus: opțiuni din `extra` care vin în preț. „separat” se calculează singur din prețurile reale de mai jos.
+  produse: [
+    {
+      id: "video", nume: "Videoclip", sub: "Îi spune pe nume", pret: 29.9, apel: false, video: true, inclus: [],
+      img: "assets/p-video.jpg", eticheta: "~1 minut · gata în 24 de ore",
+      puncte: ["Moșul îl strigă pe nume și îl laudă", "Îi dă un sfat blând și îi urează Crăciun fericit", "Vine pe e-mail, îl trimiți și bunicilor"],
+    },
+    {
+      id: "apel", nume: "Apelul Moșului", sub: "Telefonul sună, Moșul vorbește", pret: 49.9, apel: true, video: false, inclus: [],
+      img: "assets/p-apel.jpg", eticheta: "≈5 minute · la ora aleasă", live: true,
+      puncte: ["Copilul vorbește, Moșul îi răspunde", "Îi știe numele, laudele și dorința", "Tu primești pe e-mail ce și-a dorit"],
+    },
+    {
+      id: "magic", nume: "Pachetul Magic", sub: "Videoclip + apel + înregistrare", pret: 64.9, apel: true, video: true, inclus: ["mp3"],
+      img: "assets/p-magic.jpg", eticheta: "cea mai bună ofertă", recomandat: true,
+      puncte: ["Videoclipul pe numele lui, de păstrat", "Apelul Moșului la ora aleasă", "Plus toată convorbirea în MP3", "Completezi datele o singură dată"],
+    },
+  ],
+
+  // Opțiuni la comandă. „doarApel” = apar doar la produsele cu apel. Cele incluse într-un produs nu mai apar separat.
+  extra: [
+    { id: "mp3", icon: "🎙️", nume: "Vreau înregistrarea apelului", desc: "Toată convorbirea în format MP3, pe e-mail, ca amintire.", pret: 15, doarApel: true },
+    { id: "copil2", icon: "👫", nume: "Încă un copil", desc: "Moșul le vorbește amândurora.", pret: 20, cereNume: true },
+  ],
+
+  // Unde ajunge comanda. Cât timp e gol, site-ul rulează în mod de test:
+  // formularul merge până la capăt, dar nu trimite nimic și nu încasează.
+  orderEndpoint: "", // ex. "https://mos-craciun-api.onrender.com/api/order" (server/): creează plata Stripe și programează apelul
+  paymentLink: "", // pagina de plată deschisă după trimiterea comenzii
+};
