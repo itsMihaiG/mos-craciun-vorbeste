@@ -481,7 +481,7 @@ legend{font-weight:700;font-size:28px;line-height:35px;padding:0;margin-bottom:4
   .side__ico{width:42px;height:42px}
   .side__ico svg{width:28px;height:28px}
   .fld2{gap:10px}
-  .demo-tag{bottom:auto;top:8px;right:8px;font-size:10px;padding:5px 9px}
+  .demo-tag{bottom:calc(76px + env(safe-area-inset-bottom));right:8px;font-size:10px;padding:5px 9px}
   .no-reviews .clipa{padding-bottom:150px}
   .ctarow .sample{font-size:13.500px;gap:7px}
   .ctarow .sample .sample__wave{margin-left:0}
