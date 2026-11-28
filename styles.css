@@ -150,7 +150,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 .reviews__nav button:hover:not(:disabled){background:rgba(184,0,0,.08)}
 .reviews__nav button:disabled{color:#cfc8be;cursor:default}
 .clouds{display:block;position:relative;z-index:1;width:100%;height:280px;margin:-280px 0 -1px;pointer-events:none}
-.no-reviews .usp{padding-bottom:330px}
+.no-reviews .clipa{padding-bottom:230px}
+/* Fără notă și cifre, rândul de sub buton își păstrează locul, ca butonul cu telefonul să rămână la fel */
+@media (min-width:600px){.stats[hidden]{display:flex!important;visibility:hidden}}
 
 /* Ce primiți */
 .offer{position:relative;background:#fff;padding:4px 0 96px}
@@ -480,7 +482,7 @@ legend{font-weight:700;font-size:28px;line-height:35px;padding:0;margin-bottom:4
   .side__ico svg{width:28px;height:28px}
   .fld2{gap:10px}
   .demo-tag{bottom:auto;top:8px;right:8px;font-size:10px;padding:5px 9px}
-  .no-reviews .usp{padding-bottom:120px}
+  .no-reviews .clipa{padding-bottom:150px}
   .ctarow .sample{font-size:13.500px;gap:7px}
   .ctarow .sample .sample__wave{margin-left:0}
   .stats__sep{margin:0 8px;height:34px}

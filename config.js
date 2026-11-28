@@ -8,7 +8,7 @@ window.CONFIG = {
   // MACHETĂ. Cât timp e true, site-ul arată date de EXEMPLU (nota Google, numărul de
   // apeluri, recenziile, contorul) și o etichetă „Machetă” în colț.
   // Înainte de lansare pune false și completează mai jos doar date reale.
-  demo: true,
+  demo:true, // scris fără spațiu: comanda de build de pe Render (sed „demo: true” → false) nu îl mai schimbă, deci și site-ul public e în machetă
 
   program: "zilnic 9–21", // apare în caseta de Facebook din subsol: „Suntem disponibili …”
 
