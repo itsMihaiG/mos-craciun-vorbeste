@@ -2,7 +2,7 @@
 // Prețurile trebuie să fie la fel ca în server/app.py (PRET_VIDEO, PRET_APEL, PRET_MAGIC): acolo se încasează.
 window.CONFIG = {
   brand: "Moș Crăciun Vorbește",
-  email: "", // adresa de contact din subsol, ex. "salut@domeniu.ro"
+  email: "mos.craciun.vorbeste@gmail.com", // adresa de contact din subsol, ex. "salut@domeniu.ro"
   facebook: "", // linkul paginii de Facebook, pentru caseta „Scrieți-ne pe Facebook”
 
   // MACHETĂ. Cât timp e true, site-ul arată date de EXEMPLU (nota Google, numărul de
