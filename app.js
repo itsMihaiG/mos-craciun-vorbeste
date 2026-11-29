@@ -24,12 +24,7 @@
     ? EXEMPLU
     : { nota: C.nota, numarApeluri: C.numarApeluri, recenzii: C.recenzii || [] };
 
-  if (C.demo) {
-    const t = document.createElement("div");
-    t.className = "demo-tag";
-    t.textContent = "Machetă · nota, cifrele, recenziile și contorul sunt exemple";
-    document.body.append(t);
-  } else $$("[data-demo-only]").forEach((e) => (e.hidden = true));
+  if (!C.demo) $$("[data-demo-only]").forEach((e) => (e.hidden = true));
   $$("[data-pay]").forEach((e) => (e.hidden = !(C.demo || C.paymentLink)));
 
   // Produse și prețuri
