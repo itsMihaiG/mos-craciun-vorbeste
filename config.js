@@ -24,24 +24,24 @@ window.CONFIG = {
   garantie: "Dacă Moșul nu ajunge la el, îți dăm banii înapoi.",
 
   // Sunetul de la „Ascultă-l pe Moș Crăciun”. Înlocuiește cu înregistrarea unui apel adevărat (ex. "assets/apel-demo.mp3").
-  demoAudio: "assets/demo-audio.m4a",
+  demoAudio: "assets/apel-demo.mp3",
 
   // Produsele. Primul e cel mai ieftin (pragul de intrare), ultimul e pachetul avantajos.
   // apel: true = Moșul sună (cere telefonul; apelul pornește din linkul primit pe e-mail). video: true = faci tu videoclipul și îl trimiți pe e-mail.
   // inclus: opțiuni din `extra` care vin în preț. „separat” se calculează singur din prețurile reale de mai jos.
   produse: [
     {
-      id: "video", nume: "Videoclip", sub: "Îi spune pe nume", pret: 29.9, apel: false, video: true, inclus: [],
+      id: "video", nume: "Videoclip", sub: "Îi spune pe nume", pret: 50, apel: false, video: true, inclus: [],
       img: "assets/p-video.jpg", eticheta: "~1 minut · gata în 24 de ore",
       puncte: ["Moșul îl strigă pe nume și îl laudă", "Îi dă un sfat blând și îi urează Crăciun fericit", "Vine pe e-mail, îl trimiți și bunicilor"],
     },
     {
-      id: "apel", nume: "Apelul Moșului", sub: "Telefonul sună, Moșul vorbește", pret: 49.9, apel: true, video: false, inclus: [],
+      id: "apel", nume: "Apelul Moșului", sub: "Telefonul sună, Moșul vorbește", pret: 30, apel: true, video: false, inclus: [],
       img: "assets/p-apel.jpg", eticheta: "≈5 minute · sună când apeși", live: true,
       puncte: ["Copilul vorbește, Moșul îi răspunde", "Îi știe numele, laudele și dorința", "Tu primești pe e-mail ce și-a dorit"],
     },
     {
-      id: "magic", nume: "Pachetul Magic", sub: "Videoclip + apel + înregistrare", pret: 64.9, apel: true, video: true, inclus: ["mp3"],
+      id: "magic", nume: "Pachetul Magic", sub: "Videoclip + apel + înregistrare", pret: 64.99, apel: true, video: true, inclus: ["mp3"],
       img: "assets/p-magic.jpg", eticheta: "cea mai bună ofertă", recomandat: true,
       puncte: ["Videoclipul pe numele lui, de păstrat", "Apelul Moșului, când vrei tu", "Plus toată convorbirea în MP3", "Completezi datele o singură dată"],
     },
@@ -49,8 +49,8 @@ window.CONFIG = {
 
   // Opțiuni la comandă. „doarApel” = apar doar la produsele cu apel. Cele incluse într-un produs nu mai apar separat.
   extra: [
-    { id: "mp3", icon: "🎙️", nume: "Vreau înregistrarea apelului", desc: "Toată convorbirea în format MP3, pe e-mail, ca amintire.", pret: 15, doarApel: true },
-    { id: "copil2", icon: "👫", nume: "Încă un copil", desc: "Moșul le vorbește amândurora.", pret: 20, cereNume: true },
+    { id: "mp3", icon: "🎙️", nume: "Vreau înregistrarea apelului", desc: "Toată convorbirea în format MP3, pe e-mail, ca amintire.", pret: 9.99, doarApel: true },
+    { id: "copil2", icon: "👫", nume: "Încă un copil", desc: "Moșul le vorbește amândurora.", pret: 14.99, cereNume: true },
   ],
 
   // Unde ajunge comanda. Cât timp e gol, site-ul rulează în mod de test:
