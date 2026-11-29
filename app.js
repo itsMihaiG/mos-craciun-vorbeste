@@ -565,6 +565,8 @@
     steps[LAST + 1].focus();
   }
 
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && C.orderEndpointLocal) C.orderEndpoint = C.orderEndpointLocal;
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!validate(cur)) return;
@@ -583,6 +585,11 @@
       const res = await r.json().catch(() => ({}));
       try { sessionStorage.setItem("comanda", JSON.stringify(o)); } catch {}
       if (res.checkoutUrl) location.href = res.checkoutUrl; // pagina de plată Stripe
+      else if (res.test) {
+        done(o, false);
+        $("#doneTitle").textContent = "📞 Test: Moș Crăciun te sună acum!";
+        $("#doneText").textContent = `Telefonul ${o.telefon} sună în câteva secunde (fără plată, doar de pe laptop).`;
+      }
       else if (C.paymentLink) location.href = C.paymentLink;
       else done(o, false);
     } catch {

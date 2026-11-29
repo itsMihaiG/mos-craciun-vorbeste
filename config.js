@@ -53,6 +53,7 @@ window.CONFIG = {
 
   // Unde ajunge comanda. Cât timp e gol, site-ul rulează în mod de test:
   // formularul merge până la capăt, dar nu trimite nimic și nu încasează.
-  orderEndpoint: "", // ex. "https://mos-craciun-api.onrender.com/api/order" (server/): creează plata Stripe și programează apelul
+  orderEndpoint: "https://mos-craciun-api.onrender.com/api/order", // ex. "https://mos-craciun-api.onrender.com/api/order" (server/): creează plata Stripe și programează apelul
+  orderEndpointLocal: "http://localhost:8787/api/order", // folosit DOAR când site-ul e deschis pe localhost (test de pe laptop)
   paymentLink: "", // pagina de plată deschisă după trimiterea comenzii
 };
