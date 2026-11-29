@@ -312,6 +312,27 @@
   for (let h = 9; h <= 20; h++)
     for (const m of ["00", "30"]) f("ora").add(new Option(`${String(h).padStart(2, "0")}:${m}`));
   f("ora").value = "18:00";
+  // Azi rămân doar orele de peste cel puțin 15 minute; seara târziu prima zi posibilă e mâine.
+  const trecuta = (ora) => {
+    const [h, m] = ora.split(":").map(Number);
+    const d = new Date(); d.setHours(h, m, 0, 0);
+    return d.getTime() < Date.now() + 15 * 60000;
+  };
+  const opts = [...f("ora").options];
+  if (opts.every((o) => trecuta(o.value))) {
+    const m = new Date(); m.setDate(m.getDate() + 1);
+    f("zi").min = iso(m);
+  }
+  const oreLibere = () => {
+    const azi0 = val("zi") === azi;
+    opts.forEach((o) => (o.disabled = azi0 && trecuta(o.value)));
+    if (f("ora").selectedOptions[0]?.disabled) {
+      const liber = opts.find((o) => !o.disabled);
+      if (liber) f("ora").value = liber.value;
+    }
+  };
+  f("zi").addEventListener("change", oreLibere);
+  oreLibere();
   const ziText = (v) => (v ? new Date(v + "T12:00").toLocaleDateString("ro-RO", { weekday: "long", day: "numeric", month: "long" }) : "");
 
   const picked = (group) => $$(`[data-chips="${group}"] input:checked`, form);
@@ -506,7 +527,7 @@
     if (i === 3) {
       const tel = val("telefon").replace(/[\s().-]/g, "");
       const apel = ales().apel;
-      const b0 = apel && flag(f("zi"), !val("zi") || val("zi") < azi);
+      const b0 = apel && flag(f("zi"), !val("zi") || val("zi") < f("zi").min || !!f("ora").selectedOptions[0]?.disabled);
       const b1 = apel && flag(f("telefon"), !/^\+?\d{9,15}$/.test(tel));
       const b2 = flag(f("email"), !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val("email")));
       const b3 = doi() && flag(f("nume2"), val("nume2").length < 2);
@@ -592,10 +613,12 @@
       }
       else if (C.paymentLink) location.href = C.paymentLink;
       else done(o, false);
-    } catch {
+    } catch (err) {
       nextBtn.disabled = false;
       nextBtn.textContent = pay();
-      fine.textContent = "Comanda nu a putut fi trimisă. Verifică internetul și încearcă din nou.";
+      fine.textContent = String(err?.message) === "400"
+        ? "Ziua sau ora aleasă a trecut ori un câmp nu e completat bine. Alege altă oră și încearcă din nou."
+        : "Comanda nu a putut fi trimisă. Verifică internetul și încearcă din nou.";
     }
   });
 
