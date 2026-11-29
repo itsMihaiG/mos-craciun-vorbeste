@@ -304,36 +304,6 @@
   });
   const extraVizibil = (x) => !ales().inclus.includes(x.id) && (!x.doarApel || ales().apel) && !(x.cereNume && adult());
 
-  // Ziua și ora apelului
-  const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  const azi = iso(new Date());
-  f("zi").min = azi;
-  f("zi").max = new Date().getFullYear() + "-12-25";
-  for (let h = 9; h <= 20; h++)
-    for (const m of ["00", "30"]) f("ora").add(new Option(`${String(h).padStart(2, "0")}:${m}`));
-  f("ora").value = "18:00";
-  // Azi rămân doar orele de peste cel puțin 15 minute; seara târziu prima zi posibilă e mâine.
-  const trecuta = (ora) => {
-    const [h, m] = ora.split(":").map(Number);
-    const d = new Date(); d.setHours(h, m, 0, 0);
-    return d.getTime() < Date.now() + 15 * 60000;
-  };
-  const opts = [...f("ora").options];
-  if (opts.every((o) => trecuta(o.value))) {
-    const m = new Date(); m.setDate(m.getDate() + 1);
-    f("zi").min = iso(m);
-  }
-  const oreLibere = () => {
-    const azi0 = val("zi") === azi;
-    opts.forEach((o) => (o.disabled = azi0 && trecuta(o.value)));
-    if (f("ora").selectedOptions[0]?.disabled) {
-      const liber = opts.find((o) => !o.disabled);
-      if (liber) f("ora").value = liber.value;
-    }
-  };
-  f("zi").addEventListener("change", oreLibere);
-  oreLibere();
-  const ziText = (v) => (v ? new Date(v + "T12:00").toLocaleDateString("ro-RO", { weekday: "long", day: "numeric", month: "long" }) : "");
 
   const picked = (group) => $$(`[data-chips="${group}"] input:checked`, form);
   const labels = (group) => picked(group).map((i) => i.nextElementSibling.textContent);
@@ -426,7 +396,7 @@
     const rows = [[p.apel ? "📞" : "🎬", p.nume, cap(val("nume")) + (doi() && val("nume2") ? " și " + cap(val("nume2")) : ""), fmt(p.pret) + " RON"]];
     C.extra.filter((x) => p.inclus.includes(x.id)).forEach((x) => rows.push([x.icon || "🎁", cap(x.nume.replace(/^Vreau (și )?/, "")), "inclus în pachet", ""]));
     extraPlatite().forEach((x) => rows.push([x.icon || "🎁", x.nume, "", "+" + fmt(x.pret) + " RON"]));
-    if (p.apel) rows.push(["📅", "Data apelului", val("zi") ? `${ziText(val("zi"))}, ora ${val("ora")}` : "Data nu a fost aleasă încă", ""]);
+    if (p.apel) rows.push(["📞", "Apelul", "pornește când apeși linkul din e-mail", ""]);
     if (p.video) rows.push(["✉️", "Videoclipul", "pe e-mail, în cel mult 24 de ore", ""]);
     $("#sumRows").innerHTML = rows
       .map(([e, t, s, p]) => `<li><span>${e}</span><div><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ""}</div>${p ? `<em>${p}</em>` : ""}</li>`)
@@ -527,12 +497,11 @@
     if (i === 3) {
       const tel = val("telefon").replace(/[\s().-]/g, "");
       const apel = ales().apel;
-      const b0 = apel && flag(f("zi"), !val("zi") || val("zi") < f("zi").min || !!f("ora").selectedOptions[0]?.disabled);
       const b1 = apel && flag(f("telefon"), !/^\+?\d{9,15}$/.test(tel));
       const b2 = flag(f("email"), !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val("email")));
       const b3 = doi() && flag(f("nume2"), val("nume2").length < 2);
       const b4 = flag(null, !f("acord").checked, $('[data-for="acord"]', form));
-      bad = b0 || b1 || b2 || b3 || b4;
+      bad = b1 || b2 || b3 || b4;
     }
     if (bad) steps[i].querySelector(".bad, .err:not([hidden])")?.scrollIntoView({ behavior: "smooth", block: "center" });
     return !bad;
@@ -552,8 +521,6 @@
       acord: f("acord").checked,
       cadou: val("cadou"),
       copil2: doi() ? cap(val("nume2")) : "",
-      zi: val("zi"),
-      ora: val("ora"),
       telefon: val("telefon"),
       email: val("email"),
       extra: chosenExtras().map((x) => x.id),
@@ -570,13 +537,13 @@
     $("#doneText").textContent = test
       ? "Comanda NU a fost trimisă și nu s-a încasat nimic. Plata și trimiterea comenzilor se activează din config.js."
       : (prod(o.produs) || ales()).apel
-        ? `Moș Crăciun îl sună pe ${o.copil} ${ziText(o.zi)}, la ora ${o.ora}.`
+        ? `Îți trimitem acum pe ${o.email} linkul cu care pornești apelul. Când ${o.copil} e lângă telefon, apeși „Sună-mă acum”.`
         : `Videoclipul pentru ${o.copil} ajunge pe ${o.email} în cel mult 24 de ore.`;
     const p = prod(o.produs) || ales();
     const rows = [
       ["Surpriza", p.nume],
       [o.pentru === "adult" ? "Pentru" : "Copil", `${o.copil}${o.copil2 ? " și " + o.copil2 : ""}${o.pentru === "adult" ? "" : ", " + ageText(o.varsta)}`],
-      ...(p.apel ? [["Apel", `${ziText(o.zi)}, ora ${o.ora}`], ["Telefon", o.telefon]] : []),
+      ...(p.apel ? [["Apel", "pornește din linkul primit pe e-mail"], ["Telefon", o.telefon]] : []),
       ["E-mail", o.email],
       ["Opțiuni", extraPlatite().map((x) => x.nume).join(", ") || "fără"],
       ["Total", fmt(o.total) + " RON"],
@@ -617,7 +584,7 @@
       nextBtn.disabled = false;
       nextBtn.textContent = pay();
       fine.textContent = String(err?.message) === "400"
-        ? "Ziua sau ora aleasă a trecut ori un câmp nu e completat bine. Alege altă oră și încearcă din nou."
+        ? "Un câmp nu e completat bine. Verifică telefonul și încearcă din nou."
         : "Comanda nu a putut fi trimisă. Verifică internetul și încearcă din nou.";
     }
   });
@@ -683,7 +650,7 @@
     let o = null;
     try { o = JSON.parse(sessionStorage.getItem("comanda")); } catch {}
     if (o) done(o, false);
-    else { $("#doneTitle").textContent = "Plata a reușit!"; $("#doneText").textContent = "Moș Crăciun va suna la ora aleasă."; show(LAST + 1); }
+    else { $("#doneTitle").textContent = "Plata a reușit!"; $("#doneText").textContent = "Linkul pentru apel vine pe e-mail în câteva minute."; show(LAST + 1); }
   } else if (plata === "anulata") {
     fine.textContent = "Plata nu s-a finalizat. Poți încerca din nou.";
   }
