@@ -433,7 +433,7 @@
     $(".knows__rules").hidden = !p.apel;
     $$(".bump", form).forEach((l) => (l.hidden = !extraVizibil(C.extra.find((x) => x.id === l.dataset.x))));
     prog[3].textContent = p.apel ? "Data" : "Livrare";
-    $("#emailSub").textContent = p.apel ? "Aici trimitem rezumatul apelului" + (p.video ? " și videoclipul" : "") : "Aici trimitem videoclipul";
+    $("#emailSub").textContent = p.apel ? "Aici trimitem linkul pentru apel" + (p.video ? " și videoclipul" : "") + ". Verifică să fie corect!" : "Aici trimitem videoclipul";
     $("#acordTxt").textContent = a
       ? "Sunt de acord ca datele de mai sus să fie folosite pentru videoclip."
       : `Sunt părintele sau tutorele copilului și sunt de acord ca datele de mai sus să fie folosite pentru ${p.apel ? "apel" : "videoclip"}.`;
@@ -588,6 +588,35 @@
         : "Comanda nu a putut fi trimisă. Verifică internetul și încearcă din nou.";
     }
   });
+
+  // Greșeli de tastare în adresa de e-mail („gmial.com” → „gmail.com”): pe e-mail trimitem linkul de apel.
+  const DOMENII = ["gmail.com", "yahoo.com", "yahoo.ro", "hotmail.com", "outlook.com", "icloud.com", "live.com", "ymail.com"];
+  const dist = (a, b) => {
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++)
+      for (let j = 1; j <= b.length; j++)
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[a.length][b.length];
+  };
+  const hint = $("#emailHint");
+  const checkEmail = () => {
+    const v = val("email").trim().toLowerCase();
+    const at = v.lastIndexOf("@");
+    hint.hidden = true;
+    if (at < 1) return;
+    const dom = v.slice(at + 1);
+    if (!dom || DOMENII.includes(dom)) return;
+    const best = DOMENII.map((x) => [x, dist(dom, x)]).sort((a, b) => a[1] - b[1])[0];
+    if (best[1] > 0 && best[1] <= 2) {
+      const sug = v.slice(0, at + 1) + best[0];
+      hint.innerHTML = `Ai vrut să scrii <u style="cursor:pointer">${esc(sug)}</u>?`;
+      hint.hidden = false;
+      hint.onclick = () => { f("email").value = sug; hint.hidden = true; render(); };
+    }
+  };
+  f("email").addEventListener("blur", checkEmail);
+  f("email").addEventListener("input", () => { if (!hint.hidden) checkEmail(); });
 
   backBtn.addEventListener("click", () => show(cur - 1));
   form.addEventListener("input", (e) => {

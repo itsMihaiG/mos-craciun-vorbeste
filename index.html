@@ -544,9 +544,10 @@
             <small class="err" hidden>Scrie un număr de telefon valid.</small>
           </label>
           <label class="fld">✉️ E-mailul tău
-            <small class="sub" id="emailSub">Aici trimitem rezumatul apelului</small>
+            <small class="sub" id="emailSub">Aici trimitem linkul pentru apel. Verifică să fie corect!</small>
             <input name="email" type="email" autocomplete="email" placeholder="nume@exemplu.ro" required>
             <small class="err" hidden>Scrie o adresă de e-mail validă.</small>
+            <small class="sub" id="emailHint" hidden style="color:#c8102e;font-weight:600"></small>
           </label>
         </div>
         <div class="bumps" id="extras"></div>
@@ -696,6 +697,6 @@
 </div>
 
 <script src="config.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
