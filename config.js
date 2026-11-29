@@ -26,19 +26,19 @@ window.CONFIG = {
   // Sunetul de la „Ascultă-l pe Moș Crăciun”. Înlocuiește cu înregistrarea unui apel adevărat (ex. "assets/apel-demo.mp3").
   demoAudio: "assets/apel-demo.mp3",
 
-  // Produsele. Primul e cel mai ieftin (pragul de intrare), ultimul e pachetul avantajos.
+  // Produsele, în ordinea de pe site (după preț): apelul în stânga, videoclipul la mijloc, pachetul în dreapta.
   // apel: true = Moșul sună (cere telefonul; apelul pornește din linkul primit pe e-mail). video: true = faci tu videoclipul și îl trimiți pe e-mail.
   // inclus: opțiuni din `extra` care vin în preț. „separat” se calculează singur din prețurile reale de mai jos.
   produse: [
     {
-      id: "video", nume: "Videoclip", sub: "Îi spune pe nume", pret: 50, apel: false, video: true, inclus: [],
-      img: "assets/p-video.jpg", eticheta: "~1 minut · gata în 24 de ore",
-      puncte: ["Moșul îl strigă pe nume și îl laudă", "Îi dă un sfat blând și îi urează Crăciun fericit", "Vine pe e-mail, îl trimiți și bunicilor"],
-    },
-    {
-      id: "apel", nume: "Apelul Moșului", sub: "Telefonul sună, Moșul vorbește", pret: 30, apel: true, video: false, inclus: [],
+      id: "apel", nume: "Apelul Moșului", sub: "Telefonul sună, Moșul vorbește", pret: 29.99, apel: true, video: false, inclus: [],
       img: "assets/p-apel.jpg", eticheta: "≈5 minute · sună când apeși", live: true,
       puncte: ["Copilul vorbește, Moșul îi răspunde", "Îi știe numele, laudele și dorința", "Tu primești pe e-mail ce și-a dorit"],
+    },
+    {
+      id: "video", nume: "Videoclip", sub: "Îi spune pe nume", pret: 49.99, apel: false, video: true, inclus: [],
+      img: "assets/p-video.jpg", eticheta: "~1 minut · gata în 24 de ore",
+      puncte: ["Moșul îl strigă pe nume și îl laudă", "Îi dă un sfat blând și îi urează Crăciun fericit", "Vine pe e-mail, îl trimiți și bunicilor"],
     },
     {
       id: "magic", nume: "Pachetul Magic", sub: "Videoclip + apel + înregistrare", pret: 64.99, apel: true, video: true, inclus: ["mp3"],

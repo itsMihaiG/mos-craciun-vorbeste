@@ -463,7 +463,21 @@
     drawSummary();
   }
 
+  // Pâlnia: anunțăm serverul la ce pas a ajuns vizitatorul (id aleator, fără date personale), o dată pe pas.
+  const pasTrimis = new Set();
+  let vid = "";
+  try { vid = sessionStorage.getItem("vid") || ""; } catch {}
+  if (!vid) { vid = Math.random().toString(36).slice(2) + Date.now().toString(36); try { sessionStorage.setItem("vid", vid); } catch {} }
+  function pas(i) {
+    if (pasTrimis.has(i) || !C.orderEndpoint) return;
+    pasTrimis.add(i);
+    try { navigator.sendBeacon(C.orderEndpoint.replace(/\/api\/order$/, "/api/pas"), JSON.stringify({ pas: i, v: vid })); } catch {}
+  }
+  form.addEventListener("pointerdown", () => pas(0), { once: true });
+  form.addEventListener("focusin", () => pas(0), { once: true });
+
   function show(i) {
+    if (i > 0 && i <= LAST) pas(i);
     cur = i;
     steps.forEach((s, k) => s.classList.toggle("is-on", k === i));
     prog.forEach((p, k) => {
@@ -565,6 +579,7 @@
       return;
     }
     const o = order();
+    pas(LAST + 1);
     if (!C.orderEndpoint) return done(o, true);
     nextBtn.disabled = true;
     nextBtn.textContent = "Se trimite…";
