@@ -646,7 +646,11 @@
 
   // Întors de la Stripe după plată
   const plata = new URLSearchParams(location.search).get("plata");
-  if (plata === "ok") {
+  if (plata === "ok" && new URLSearchParams(location.search).get("oferta")) {
+    $("#doneTitle").textContent = "Plata a reușit! 🎄";
+    $("#doneText").textContent = "Ți-am trimis pe e-mail tot ce trebuie. Mulțumim!";
+    show(LAST + 1);
+  } else if (plata === "ok") {
     let o = null;
     try { o = JSON.parse(sessionStorage.getItem("comanda")); } catch {}
     if (o) done(o, false);
