@@ -10,6 +10,8 @@ window.CONFIG = {
   // Înainte de lansare pune false și completează mai jos doar date reale.
   demo:true, // scris fără spațiu: comanda de build de pe Render (sed „demo: true” → false) nu îl mai schimbă, deci și site-ul public e în machetă
 
+  metaPixel: "4502690246658191", // pixelul Meta „Mos Craciun Vorbeste” (portofoliul Sanatate Plus); pornește doar după acordul la cookie-uri
+
   program: "zilnic 9–21", // apare în caseta de Facebook din subsol: „Suntem disponibili …”
 
   nota: null, // nota reală de pe Google, ex. 4.8

@@ -527,6 +527,7 @@
       produs: ales().id,
       pentru: adult() ? "adult" : "copil",
       total: total(),
+      ck: window.mosConsent && window.mosConsent() ? "da" : "nu", // pagina de după plată pornește pixelul doar cu acord
       text: script(),
       data: new Date().toISOString(),
     };
@@ -572,7 +573,8 @@
       if (!r.ok) throw new Error(r.status);
       const res = await r.json().catch(() => ({}));
       try { sessionStorage.setItem("comanda", JSON.stringify(o)); } catch {}
-      if (res.checkoutUrl) location.href = res.checkoutUrl; // pagina de plată Stripe
+      if (res.checkoutUrl) window.mosTrack?.("InitiateCheckout", { value: o.total, currency: "RON", content_ids: [o.produs], content_type: "product" });
+      if (res.checkoutUrl) setTimeout(() => { location.href = res.checkoutUrl; }, window.mosConsent?.() ? 300 : 0); // pagina de plată Stripe (pauză scurtă ca pixelul să apuce să trimită)
       else if (res.test) {
         done(o, false);
         $("#doneTitle").textContent = "📞 Test: Moș Crăciun te sună acum!";
