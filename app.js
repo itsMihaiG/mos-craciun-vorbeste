@@ -670,6 +670,8 @@
       return;
     }
     const o = order();
+    const proba = new URLSearchParams(location.search).get("test"); // comandă de probă: codul îl verifică serverul
+    if (proba) o.test = proba;
     pas(LAST + 1);
     lead();
     if (!C.orderEndpoint) return done(o, true);
