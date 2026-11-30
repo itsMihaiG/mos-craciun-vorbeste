@@ -78,12 +78,21 @@
       <div class="pc__img"><img src="${p.img}" alt="" loading="lazy" width="740" height="420">
         <span class="pc__tag${p.live ? " pc__tag--live" : ""}${p.recomandat ? " pc__tag--gold" : ""}">${esc(p.eticheta || "")}</span>
         <div class="pc__over"><small>${esc(p.sub)}</small><b>${esc(p.nume)}</b></div></div>
+      <button type="button" class="pc__toggle" aria-expanded="false"><span>Ce conține</span><i>+</i></button>
       <ul class="pc__list">${p.puncte.map((t) => `<li>${esc(t)}</li>`).join("")}${C.bonus ? `<li class="pc__gift">Cadou: ${esc(C.bonus.charAt(0).toLowerCase() + C.bonus.slice(1))}</li>` : ""}</ul>
       <div class="pc__foot"><span class="pc__price">${sep > p.pret + 0.01 ? `<span class="pc__was"><s>${fmt(sep)} lei</s><em>−${fmt(Math.round((sep - p.pret) * 100) / 100)} lei</em></span>` : ""}<b>${fmt(p.pret)} lei</b></span>
         <a class="btn${p.recomandat ? "" : " btn--line"}" href="#comanda" data-produs="${p.id}">Alege</a></div>
     </article>`;
   }).join("");
 
+  // Pe telefon lista fiecărui card stă închisă: se deschide din „Ce conține”
+  $("#prodGrid").addEventListener("click", (e) => {
+    const b = e.target.closest(".pc__toggle");
+    if (!b) return;
+    const open = b.closest(".pc").classList.toggle("is-open");
+    b.setAttribute("aria-expanded", open);
+    $("i", b).textContent = open ? "−" : "+";
+  });
   $$("[data-bonus]").forEach((e) => (C.bonus ? ($("span", e).textContent = C.bonus) : (e.hidden = true)));
   if (C.email) {
     const m = $("#mailLink");
@@ -711,7 +720,7 @@
     form.requestSubmit ? form.requestSubmit() : nextBtn.click();
   });
   new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting; updSticky(); }).observe($(".top"));
-  new IntersectionObserver(([e]) => { onForm = e.isIntersecting; updSticky(); }).observe($("#comanda"));
+  new IntersectionObserver(([e]) => { onForm = e.isIntersecting; updSticky(); }).observe(form);
   new IntersectionObserver(([e]) => { btnSeen = e.isIntersecting; updSticky(); }).observe(nextBtn);
 
   // Iconițele se mișcă o dată, când secțiunea ajunge pe ecran (doar telefonul din buton sună mereu)

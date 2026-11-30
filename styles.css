@@ -823,16 +823,6 @@ legend{font-weight:700;font-size:28px;line-height:35px;padding:0;margin-bottom:4
   .prod__grid{display:flex;flex-direction:column;gap:14px;margin:20px 0 0;padding:0;overflow:visible}
   .pc{flex:none}
   .pc--rec{order:-1}
-  .pc__img{aspect-ratio:16/3.7}
-  .pc__list li{font-size:13.5px}
-  .pc__list li.pc__gift{display:none}
-  .pc--rec .pc__list li.pc__gift{display:block}
-  .pc__over{bottom:10px;left:16px;right:16px}
-  .pc__over b{font-size:26px}
-  .pc__over small{font-size:13px}
-  .pc__tag{left:10px;top:10px}
-  .pc__list{padding:10px 16px 0;gap:3px}
-  .pc__foot{margin:8px 16px 14px;padding-top:10px}
   .prod__dots{display:none}
   .pick-prod{grid-template-columns:1fr 1fr}
   .ctarow .samples{order:1;align-self:center;width:calc(100% - 24px);flex-wrap:nowrap;gap:8px}
@@ -852,3 +842,47 @@ legend{font-weight:700;font-size:28px;line-height:35px;padding:0;margin-bottom:4
 .pc__was{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .pc__price .pc__was s{font-size:14px;color:var(--mute)}
 .pc__price .pc__was em{font-style:normal;font-size:12px;font-weight:800;color:#1f7a43;background:#e2f3e7;border-radius:999px;padding:2px 9px;margin:0}
+
+/* ---------- telefon: carduri cu poza întreagă și lista „Ce conține” care se deschide ---------- */
+.pc__toggle{display:none}
+@media (max-width:599px){
+  .pc__img{aspect-ratio:16/8}
+  .pc__over{left:16px;right:16px;bottom:12px}
+  .pc__over b{font-size:clamp(24px,7.4vw,30px)}
+  .pc__foot{order:1;margin:14px 16px 12px;padding-top:0;border-top:0;align-items:center}
+  .pc__toggle{order:2;display:flex;align-items:center;justify-content:space-between;margin:0 16px 14px;padding:11px 14px;border:1px solid #eadfcd;border-radius:12px;background:#fbf7ef;font-weight:600;font-size:14px;color:var(--ink);cursor:pointer}
+  .pc__toggle i{font-style:normal;font-size:20px;line-height:1;color:var(--red);width:20px;text-align:center}
+  .pc__list{order:3;display:none;padding:0 18px 16px;gap:7px}
+  .pc.is-open .pc__list{display:grid}
+  .pc__list li{font-size:14px}
+  .cta__lines{width:100%;height:100%;top:0}
+}
+@media (max-width:599px){
+  .ctarow .samples{flex-wrap:wrap}
+  .ctarow .samples .sample{flex:1 1 146px;font-size:13px;white-space:nowrap;overflow:hidden}
+  .band__box small{font-size:9px;letter-spacing:0}
+  .stats__price{white-space:nowrap}
+}
+@media (max-width:360px){
+  .stats{gap:8px 2px}
+  .stats__sep{margin:0 5px}
+  .stats__price b{font-size:18px}
+  .stats__price span{font-size:12px}
+  .rating{gap:5px}
+  .rating .g{width:26px;height:26px}
+  .rating__num{font-size:22px;line-height:22px}
+  .stats__time b{font-size:17px;line-height:18px}
+  .stats__time span{font-size:11px}
+  .band__box small{font-size:9px;letter-spacing:0}
+}
+@media (max-width:360px){
+  .pick--sm span{font-size:13.5px;white-space:nowrap;padding:12px 6px}
+}
+@media (max-width:599px){
+  .call__in{grid-template-columns:minmax(0,1fr)}
+  .call__text{min-width:0}
+  .btn--big{white-space:normal;text-align:center;font-size:clamp(16px,5vw,20px);padding:16px 18px;line-height:1.25}
+  .end__cta .btn--big2{white-space:normal;text-align:center}
+  .footer__mail{font-size:clamp(15px,5.2vw,22px);overflow-wrap:anywhere;max-width:100%}
+  .sticky__t{font-size:13.5px}
+}
