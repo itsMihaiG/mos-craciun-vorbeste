@@ -36,16 +36,19 @@
   $$("[data-pret-apel]").forEach((e) => (e.textContent = fmt(prod("apel")?.pret || 0)));
   $$("[data-garantie]").forEach((e) => (C.garantie ? (e.querySelector("span") || e).textContent = C.garantie : (e.hidden = true)));
 
+  // Sărbătoarea paginii: implicit Crăciunul; nicolae.html pune window.TEMA (Moș Nicolae, 6 decembrie)
+  const T = Object.assign({ mos: "Moș Crăciun", sarb: "Crăciun", maine: "e Crăciunul", luna: 11, zi: 25, emoji: "🎄", id: "craciun", pa: "și ne vedem de Crăciun" }, window.TEMA || {});
+
   // Bara de sus: câte zile mai sunt (cifre reale, din calendar)
   (() => {
     const azi0 = new Date();
     const zi = (m, d) => Math.round((new Date(azi0.getFullYear(), m, d) - new Date(azi0.getFullYear(), azi0.getMonth(), azi0.getDate())) / 864e5);
     const zile = (n) => (n === 1 ? "o zi" : n % 100 >= 20 || n % 100 === 0 ? n + " de zile" : n + " zile");
-    const cr = zi(11, 25);
+    const cr = zi(T.luna, T.zi);
     const limita = '<span class="hide-m"> · Moșul sună când apeși tu</span>';
-    let t = "Comenzile pentru Crăciun sunt deschise!";
-    if (cr > 1) t = `🎄 Mai sunt ${zile(cr)} până la Crăciun${limita}`;
-    else if (cr === 1) t = "🎄 Mâine e Crăciunul! Moșul mai sună și azi";
+    let t = `Comenzile pentru ${T.sarb} sunt deschise!`;
+    if (cr > 1) t = `${T.emoji} Mai sunt ${zile(cr)} până la ${T.sarb}${limita}`;
+    else if (cr === 1) t = `${T.emoji} Mâine ${T.maine}! Moșul mai sună și azi`;
     $(".bar").innerHTML = t;
   })();
   if (C.program) $("#program").textContent = "Suntem disponibili " + C.program;
@@ -60,7 +63,7 @@
     const pad = (n) => String(Math.max(0, n)).padStart(2, "0");
     const tick = () => {
       const now = new Date();
-      const tinta = new Date(now.getFullYear(), 11, 25);
+      const tinta = new Date(now.getFullYear(), T.luna, T.zi);
       const ms = Math.max(0, tinta - now);
       $("#cdZile").textContent = pad(Math.floor(ms / 864e5));
       $("#cdOre").textContent = pad(Math.floor(ms / 36e5) % 24);
@@ -377,11 +380,11 @@
     if (val("sfatAlt")) sfaturi.unshift(val("sfatAlt"));
     const cadou = val("cadou");
     const p = [];
-    p.push(d ? `${n1} și ${cap(val("nume2"))}! Aici e Moș Crăciun.` : `${n1}! Aici e Moș Crăciun.`);
+    p.push(d ? `${n1} și ${cap(val("nume2"))}! Aici e ${T.mos}.` : `${n1}! Aici e ${T.mos}.`);
     if (laude.length) p.push(`Am aflat că ${laude.join(" și că ")}. Sunt tare mândru de ${d ? "voi" : "tine"}!`);
     if (sfaturi.length) p.push(`Am și o rugăminte: ${sfaturi.join(" și ")}. Știu că ${d ? "puteți" : "poți"}.`);
     if (cadou) p.push(`Spiridușii mi-au șoptit că ${d ? "vă doriți" : "îți dorești"} ${cadou}. Am notat!`);
-    p.push(d ? "Fiți cuminți și ne vedem de Crăciun." : `Fii cuminte, ${n1}, și ne vedem de Crăciun.`);
+    p.push(d ? `Fiți cuminți ${T.pa}.` : `Fii cuminte, ${n1}, ${T.pa}.`);
     return p.join(" ");
   }
 
@@ -594,6 +597,7 @@
       total: total(),
       ck: window.mosConsent && window.mosConsent() ? "da" : "nu", // pagina de după plată pornește pixelul doar cu acord
       text: script(),
+      sarbatoare: T.id,
       data: new Date().toISOString(),
     };
   }
@@ -643,7 +647,7 @@
       if (res.checkoutUrl) setTimeout(() => { location.href = res.checkoutUrl; }, window.mosConsent?.() ? 300 : 0); // pagina de plată Stripe (pauză scurtă ca pixelul să apuce să trimită)
       else if (res.test) {
         done(o, false);
-        $("#doneTitle").textContent = "📞 Test: Moș Crăciun te sună acum!";
+        $("#doneTitle").textContent = `📞 Test: ${T.mos} te sună acum!`;
         $("#doneText").textContent = `Telefonul ${o.telefon} sună în câteva secunde (fără plată, doar de pe laptop).`;
       }
       else if (C.paymentLink) location.href = C.paymentLink;
