@@ -31,7 +31,7 @@
   const P = C.produse || [];
   const prod = (id) => P.find((x) => x.id === id);
   const pretOpt = (id) => C.extra.find((x) => x.id === id)?.pret || 0;
-  const separat = (p) => Math.round((p.apel && p.video ? prod("video").pret + prod("apel").pret : p.pret) * 100 + p.inclus.reduce((s, id) => s + pretOpt(id) * 100, 0)) / 100;
+  const separat = (p) => Math.round(((p.apel ? prod("apel").pret : 0) + (p.video ? prod("video").pret : 0)) * 100 + p.inclus.reduce((s, id) => s + pretOpt(id) * 100, 0)) / 100;
   $$("[data-pretmin]").forEach((e) => (e.textContent = fmt(Math.min(...P.map((x) => x.pret)))));
   $$("[data-pret-apel]").forEach((e) => (e.textContent = fmt(prod("apel")?.pret || 0)));
   $$("[data-garantie]").forEach((e) => (C.garantie ? (e.querySelector("span") || e).textContent = C.garantie : (e.hidden = true)));
@@ -41,11 +41,10 @@
     const azi0 = new Date();
     const zi = (m, d) => Math.round((new Date(azi0.getFullYear(), m, d) - new Date(azi0.getFullYear(), azi0.getMonth(), azi0.getDate())) / 864e5);
     const zile = (n) => (n === 1 ? "o zi" : n % 100 >= 20 || n % 100 === 0 ? n + " de zile" : n + " zile");
-    const nic = zi(11, 6), cr = zi(11, 25);
+    const cr = zi(11, 25);
     const limita = '<span class="hide-m"> · intervalele din 24 decembrie sunt limitate</span>';
     let t = "Comenzile pentru Crăciun sunt deschise!";
-    if (nic > 0) t = `🎅 Mai sunt ${zile(nic)} până la Moș Nicolae și ${zile(cr)} până la Crăciun${limita}`;
-    else if (cr > 1) t = `🎄 Mai sunt ${zile(cr)} până la Crăciun${limita}`;
+    if (cr > 1) t = `🎄 Mai sunt ${zile(cr)} până la Crăciun${limita}`;
     else if (cr === 1) t = "🎄 Mâine e Crăciunul! Moșul mai sună și azi";
     $(".bar").innerHTML = t;
   })();
@@ -79,31 +78,13 @@
       <div class="pc__img"><img src="${p.img}" alt="" loading="lazy" width="740" height="420">
         <span class="pc__tag${p.live ? " pc__tag--live" : ""}${p.recomandat ? " pc__tag--gold" : ""}">${esc(p.eticheta || "")}</span>
         <div class="pc__over"><small>${esc(p.sub)}</small><b>${esc(p.nume)}</b></div></div>
-      <ul class="pc__list">${p.puncte.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+      <ul class="pc__list">${p.puncte.map((t) => `<li>${esc(t)}</li>`).join("")}${C.bonus ? `<li class="pc__gift">Cadou: ${esc(C.bonus.charAt(0).toLowerCase() + C.bonus.slice(1))}</li>` : ""}</ul>
       <div class="pc__foot"><span class="pc__price"><b>${fmt(p.pret)} lei</b>${sep > p.pret + 0.01 ? `<s>${fmt(sep)} lei separat</s><em>economisești ${fmt(Math.round((sep - p.pret) * 100) / 100)} lei</em>` : ""}</span>
         <a class="btn${p.recomandat ? "" : " btn--line"}" href="#comanda" data-produs="${p.id}">Alege</a></div>
     </article>`;
   }).join("");
 
-  // Pe telefon cardurile se glisează: punctele arată unde ești, pornim de la apel
-  (() => {
-    const g = $("#prodGrid"), cards = $$(".pc", g);
-    const dots = document.createElement("div");
-    dots.className = "prod__dots";
-    dots.setAttribute("aria-hidden", "true");
-    dots.innerHTML = cards.map(() => "<i></i>").join("");
-    g.after(dots);
-    const mark = () => {
-      const mid = g.scrollLeft + g.clientWidth / 2;
-      let k = 0, best = 1e9;
-      cards.forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < best) { best = d; k = i; } });
-      $$("i", dots).forEach((d, i) => d.classList.toggle("on", i === k));
-    };
-    g.addEventListener("scroll", mark, { passive: true });
-    const start = Math.max(0, P.findIndex((p) => p.id === "apel"));
-    if (g.scrollWidth > g.clientWidth + 10 && cards[start]) g.scrollLeft = cards[start].offsetLeft - (g.clientWidth - cards[start].offsetWidth) / 2;
-    mark();
-  })();
+  $$("[data-bonus]").forEach((e) => (C.bonus ? ($("span", e).textContent = C.bonus) : (e.hidden = true)));
   if (C.email) {
     const m = $("#mailLink");
     m.href = "mailto:" + C.email;
@@ -149,6 +130,20 @@
   audio.addEventListener("pause", () => setAudio(false));
   audio.addEventListener("ended", () => { audio.currentTime = 0; setAudio(false); });
 
+  const vbox = $("#vbox"), vboxV = $("video", vbox);
+  $$("[data-video]").forEach((b) =>
+    b.addEventListener("click", () => {
+      audio.pause();
+      stopVideos(vboxV);
+      if (vboxV.getAttribute("src") !== b.dataset.video) { vboxV.poster = b.dataset.poster || ""; vboxV.src = b.dataset.video; }
+      vbox.showModal ? vbox.showModal() : vbox.setAttribute("open", "");
+      vboxV.play().catch(() => {});
+    })
+  );
+  const vclose = () => { vboxV.pause(); if (vbox.open) vbox.close ? vbox.close() : vbox.removeAttribute("open"); };
+  vbox.addEventListener("click", (e) => { if (e.target === vbox || e.target.closest(".vbox__x, a")) vclose(); });
+  vbox.addEventListener("close", () => vboxV.pause());
+
   $$(".vid").forEach((d) => {
     const v = $("video", d);
     $("button", d).addEventListener("click", () => {
@@ -161,19 +156,23 @@
 
   // ---------- Recenzii ----------
   const track = $("#revTrack");
-  if (!D.recenzii.length) {
-    $$(".js-reviews").forEach((e) => (e.hidden = true));
-    document.body.classList.add("no-reviews");
-  } else {
-    track.innerHTML = D.recenzii
+  const paint = (list) => {
+    $$(".js-reviews").forEach((e) => (e.hidden = !list.length));
+    document.body.classList.toggle("no-reviews", !list.length);
+    track.innerHTML = list
       .map(
         (r) => `<figure class="review">
         <header><span class="review__av"><svg aria-hidden="true"><use href="#user"/></svg></span>
-        <div><b>${esc(r.nume || "Client verificat")}</b>${r.meta ? `<small>${esc(r.meta)}</small>` : ""}<small>${esc(r.data || "")}</small></div></header>
+        <div><b>${esc(r.nume || "Client verificat")}</b>${r.nota ? `<small class="review__stars" aria-label="${+r.nota} din 5">${"★".repeat(+r.nota)}</small>` : ""}${r.meta ? `<small>${esc(r.meta)}</small>` : ""}<small>${esc(r.data || "")}</small></div></header>
         <blockquote>${esc(r.text)}</blockquote></figure>`
       )
       .join("");
-
+    track.scrollLeft = 0;
+  };
+  let wired = false;
+  const wire = () => {
+    if (wired) return;
+    wired = true;
     // Glisare cu săgețile, cu mouse-ul sau cu degetul, plus derulare automată
     const [prev, next] = $$("[data-rev]");
     const step = () => $(".review", track).getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 24);
@@ -243,7 +242,16 @@
         if (track.scrollLeft >= end() - 6) slideTo(0);
         else go(1);
       }, 4000);
-  }
+  };
+  paint(D.recenzii);
+  if (D.recenzii.length) wire();
+  // Recenziile adevărate, alese de tine în pagina de admin a serverului. Dacă există, apar doar ele.
+  const recApi = (C.orderEndpoint || "").replace(/\/api\/order$/, "/api/recenzii");
+  if (recApi && recApi !== C.orderEndpoint)
+    fetch(recApi)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((l) => { if (Array.isArray(l) && l.length) { paint(l); wire(); } })
+      .catch(() => {});
 
   // ---------- Întrebări ----------
   $$(".faq__item").forEach((it) => {
@@ -255,6 +263,7 @@
   });
 
   // ---------- Formular ----------
+  let updSticky = () => {}; // bara de jos de pe telefon (definită mai jos)
   const form = $("#orderForm");
   const steps = $$(".step", form);
   const prog = $$(".prog li", form);
@@ -271,7 +280,7 @@
   const val = (n) => (f(n)?.value || "").trim();
 
   // Produsul ales (butoanele de sus din formular) și pentru cine e surpriza
-  let produsId = (prod("apel") || P[0]).id;
+  let produsId = (P.find((x) => x.recomandat) || prod("apel") || P[0]).id;
   const ales = () => prod(produsId);
   const adult = () => val("pentru") === "adult";
   const pickBox = $("#pickProd");
@@ -297,7 +306,7 @@
       <span class="bump__t"><b>${esc(x.nume)}</b>${x.desc ? `<small>${esc(x.desc)}</small>` : ""}</span><span class="bump__p">+${fmt(x.pret)} RON</span>`;
     extrasBox.append(l);
   });
-  const extraVizibil = (x) => !ales().inclus.includes(x.id) && (!x.doarApel || ales().apel) && !(x.cereNume && adult());
+  const extraVizibil = (x) => !ales().inclus.includes(x.id) && (!x.doarApel || ales().apel) && !((x.cereNume || x.doarCopil) && adult());
 
 
   const picked = (group) => $$(`[data-chips="${group}"] input:checked`, form);
@@ -391,6 +400,7 @@
     const rows = [[p.apel ? "📞" : "🎬", p.nume, cap(val("nume")) + (doi() && val("nume2") ? " și " + cap(val("nume2")) : ""), fmt(p.pret) + " RON"]];
     C.extra.filter((x) => p.inclus.includes(x.id)).forEach((x) => rows.push([x.icon || "🎁", cap(x.nume.replace(/^Vreau (și )?/, "")), "inclus în pachet", ""]));
     extraPlatite().forEach((x) => rows.push([x.icon || "🎁", x.nume, "", "+" + fmt(x.pret) + " RON"]));
+    if (C.bonus && !adult()) rows.push(["🎁", "Diploma de copil cuminte", "cadou, o printezi din e-mail", "gratuit"]);
     if (p.apel) rows.push(["📞", "Apelul", "pornește când apeși linkul din e-mail", ""]);
     if (p.video) rows.push(["✉️", "Videoclipul", "pe e-mail, în cel mult 24 de ore", ""]);
     $("#sumRows").innerHTML = rows
@@ -399,6 +409,35 @@
   }
 
   const pay = () => `Plătește ${fmt(total())} RON`;
+
+  // La ultimul pas: treapta următoare, cu diferența reală de preț față de ce ar costa separat
+  const URM = { apel: "amintire", amintire: "magic", video: "magic" };
+  const lista = (a) => (a.length > 1 ? a.slice(0, -1).join(", ") + " și " + a[a.length - 1] : a[0] || "");
+  function drawUpg() {
+    const box = $("#upg"), p = ales(), n = prod(URM[p.id]);
+    box.hidden = true;
+    if (!n || adult() || cur !== LAST) return;
+    const platite = extraPlatite();
+    const dupa = n.pret + platite.filter((x) => !n.inclus.includes(x.id)).reduce((t, x) => t + x.pret, 0);
+    const dif = Math.round((dupa - total()) * 100) / 100;
+    const plus = [];
+    if (n.apel && !p.apel) plus.push(["apelul Moșului", prod("apel").pret]);
+    if (n.video && !p.video) plus.push(["videoclipul", prod("video").pret]);
+    n.inclus.forEach((id) => {
+      const x = C.extra.find((e) => e.id === id);
+      if (x && !p.inclus.includes(id) && !platite.includes(x)) plus.push([x.scurt || x.nume, x.pret]);
+    });
+    const sep = Math.round(plus.reduce((t, x) => t + x[1], 0) * 100) / 100;
+    if (!plus.length || dif < 1 || dif >= sep) return;
+    box.hidden = false;
+    box.innerHTML = `<span class="upg__ico">⭐</span><span class="upg__t"><b>Fă-l ${esc(n.nume)}</b>
+      <small>Primești și ${esc(lista(plus.map((x) => x[0])))}: <strong>+${fmt(dif)} lei</strong> în loc de <s>${fmt(sep)} lei</s>.</small></span>
+      <button type="button" data-upg="${n.id}">Adaugă</button>`;
+  }
+  $("#upg").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-upg]");
+    if (b) setProdus(b.dataset.upg);
+  });
 
   // „Ce știe Moșul”: doar datele completate, nu ce va spune
   function drawKnows() {
@@ -456,6 +495,8 @@
     $$("[data-copil]").forEach((e) => (e.textContent = cap(val("nume")) || "copilul"));
     drawSumar();
     drawSummary();
+    drawUpg();
+    updSticky();
   }
 
   // Pâlnia: anunțăm serverul la ce pas a ajuns vizitatorul (id aleator, fără date personale), o dată pe pas.
@@ -657,12 +698,26 @@
     setTimeout(pas, 5000);
   }
 
-  // Bara de jos pe mobil: apare după partea de sus, dispare cât e formularul pe ecran
-  const sticky = $("#sticky");
-  let pastHero = false, onForm = false;
-  const upd = () => sticky.classList.toggle("is-on", pastHero && !onForm);
-  new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting; upd(); }).observe($(".top"));
-  new IntersectionObserver(([e]) => { onForm = e.isIntersecting; upd(); }).observe($("#comanda"));
+  // Bara de jos pe mobil: apare după partea de sus. În formular rămâne, cu totalul și butonul pasului,
+  // cât timp butonul formularului nu e pe ecran.
+  const sticky = $("#sticky"), stickyT = $("#stickyT"), stickyGo = $("#stickyGo");
+  const stickyHtml = stickyT.innerHTML;
+  let pastHero = false, onForm = false, btnSeen = false, inForm = false;
+  updSticky = () => {
+    inForm = onForm && cur <= LAST;
+    sticky.classList.toggle("is-form", inForm);
+    sticky.classList.toggle("is-on", inForm ? !btnSeen : pastHero);
+    stickyT.innerHTML = inForm ? `<b>${fmt(total())} RON</b> · ${esc(ales().nume)}` : stickyHtml;
+    stickyGo.textContent = inForm ? (cur === LAST ? "Plătește" : "Continuă") : "Comandă";
+  };
+  stickyGo.addEventListener("click", (e) => {
+    if (!inForm) return;
+    e.preventDefault();
+    form.requestSubmit ? form.requestSubmit() : nextBtn.click();
+  });
+  new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting; updSticky(); }).observe($(".top"));
+  new IntersectionObserver(([e]) => { onForm = e.isIntersecting; updSticky(); }).observe($("#comanda"));
+  new IntersectionObserver(([e]) => { btnSeen = e.isIntersecting; updSticky(); }).observe(nextBtn);
 
   // Iconițele se mișcă o dată, când secțiunea ajunge pe ecran (doar telefonul din buton sună mereu)
   const vazut = new IntersectionObserver(

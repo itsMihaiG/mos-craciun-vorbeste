@@ -784,3 +784,62 @@ legend{font-weight:700;font-size:28px;line-height:35px;padding:0;margin-bottom:4
   .end__cta .btn--big2{width:100%}
 }
 
+
+/* ---------- conversie: 4 produse, cadou, video în hero, upgrade, bara de jos ---------- */
+.prod__grid{grid-template-columns:repeat(4,1fr);gap:20px}
+.pc__over b{font-size:29px}
+.pc__list li.pc__gift{color:#2c6b45;font-weight:600}
+.pc__list li.pc__gift::before{content:"🎁";background:none;transform:none;width:auto;height:auto;left:-1px;top:0;font-size:14px;line-height:1.4}
+.pc__foot .btn{padding-left:20px;padding-right:20px}
+.pick-prod{grid-template-columns:repeat(4,1fr)}
+.samples{justify-self:start;display:flex;flex-wrap:wrap;gap:12px}
+.sample__thumb{position:relative;width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center;background:#b72325}
+.sample__thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.7)}
+.sample__thumb svg{position:relative;width:13px;height:13px;fill:#fff}
+.vbox{border:0;padding:0;background:none;max-width:none;max-height:none;width:min(92vw,400px);overflow:visible}
+.vbox::backdrop{background:rgba(20,6,4,.86)}
+.vbox video{display:block;width:100%;max-height:74vh;border-radius:18px;background:#000}
+.vbox .btn{display:flex;justify-content:center;margin-top:14px}
+.vbox__x{position:absolute;right:-6px;top:-46px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.upg{display:flex;align-items:center;gap:12px;padding:14px 16px;margin:0 0 10px;border:2px solid var(--gold);background:linear-gradient(135deg,#fff7df,#fffdf6);border-radius:12px}
+.upg[hidden]{display:none}
+.upg__ico{font-size:26px;line-height:1;width:40px;text-align:center;flex:none}
+.upg__t{flex:1;min-width:0}
+.upg__t b{display:block;font-size:15px;line-height:21px;color:var(--ink)}
+.upg__t small{display:block;font-size:13px;line-height:19px;color:var(--mute)}
+.upg__t strong{color:var(--red2)}
+.upg button{flex:none;border:0;border-radius:999px;background:var(--gold);color:var(--red-d);font-weight:700;font-size:14px;padding:9px 16px;cursor:pointer}
+.review__stars{color:#e8a800;letter-spacing:1px}
+.sticky__t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sticky__play{flex:none;width:38px;height:38px;border:0;border-radius:50%;background:#b72325;display:grid;place-items:center;cursor:pointer}
+.sticky__play svg{width:14px;height:14px;fill:#fff}
+.sticky__play.is-playing{animation:pulse 1.2s ease-in-out infinite}
+.sticky.is-form .sticky__play{display:none}
+.sticky .btn{flex:none}
+@media (max-width:1100px){
+  .prod__grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:599px){
+  .prod__grid{display:flex;flex-direction:column;gap:14px;margin:20px 0 0;padding:0;overflow:visible}
+  .pc{flex:none}
+  .pc--rec{order:-1}
+  .pc__img{aspect-ratio:16/3.7}
+  .pc__list li{font-size:13.5px}
+  .pc__list li.pc__gift{display:none}
+  .pc--rec .pc__list li.pc__gift{display:block}
+  .pc__over{bottom:10px;left:16px;right:16px}
+  .pc__over b{font-size:26px}
+  .pc__over small{font-size:13px}
+  .pc__tag{left:10px;top:10px}
+  .pc__list{padding:10px 16px 0;gap:3px}
+  .pc__foot{margin:8px 16px 14px;padding-top:10px}
+  .prod__dots{display:none}
+  .pick-prod{grid-template-columns:1fr 1fr}
+  .ctarow .samples{order:1;align-self:center;width:calc(100% - 24px);flex-wrap:nowrap;gap:8px}
+  .ctarow .samples .sample{order:0;flex:1;width:auto;min-width:0;gap:8px;padding:6px 10px}
+  .ctarow .samples .sample__wave{display:none}
+  .upg{flex-wrap:wrap;padding:12px 14px}
+  .upg__ico{width:28px;font-size:22px}
+  .upg__t{flex:1 1 0}
+  .upg button{flex:1 1 100%;padding:11px 16px}
+}
