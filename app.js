@@ -517,11 +517,29 @@
     pasTrimis.add(i);
     try { navigator.sendBeacon(C.orderEndpoint.replace(/\/api\/order$/, "/api/pas"), JSON.stringify({ pas: i, v: vid })); } catch {}
   }
+  // Datele de contact pleacă la server imediat ce sunt scrise (la ieșirea din câmp, la fiecare pas și la „Plătește”),
+  // cu sendBeacon: ajung chiar dacă pagina se închide sau trimiterea comenzii eșuează. Doar când s-a schimbat ceva.
+  let leadTrimis = "";
+  function lead(extra) {
+    if (!C.orderEndpoint) return;
+    const email = val("email"), telefon = val("telefon");
+    const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email), okTel = telefon.replace(/\D/g, "").length >= 9;
+    if (!okEmail && !okTel) return;
+    const o = { v: vid, email: okEmail ? email : "", telefon: okTel ? telefon : "", copil: cap(val("nume")),
+      produs: ales()?.id || "", pentru: adult() ? "adult" : "copil", total: total(), pas: String(cur),
+      sarbatoare: T.id, pagina: location.pathname, ...(extra || {}) };
+    const key = JSON.stringify(o);
+    if (key === leadTrimis) return;
+    leadTrimis = key;
+    try { navigator.sendBeacon(C.orderEndpoint.replace(/\/api\/order$/, "/api/lead"), key); } catch {}
+  }
+  ["email", "telefon"].forEach((n) => f(n)?.addEventListener("change", () => lead()));
   form.addEventListener("pointerdown", () => pas(0), { once: true });
   form.addEventListener("focusin", () => pas(0), { once: true });
 
   function show(i) {
     if (i > 0 && i <= LAST) pas(i);
+    if (i > 0) lead();
     cur = i;
     steps.forEach((s, k) => s.classList.toggle("is-on", k === i));
     prog.forEach((p, k) => {
@@ -635,6 +653,7 @@
     }
     const o = order();
     pas(LAST + 1);
+    lead();
     if (!C.orderEndpoint) return done(o, true);
     nextBtn.disabled = true;
     nextBtn.textContent = "Se trimite…";
@@ -653,6 +672,7 @@
       else if (C.paymentLink) location.href = C.paymentLink;
       else done(o, false);
     } catch (err) {
+      if (String(err?.message) !== "400") lead({ eroare: String(err?.message || "retea").slice(0, 60) }); // anunță-l pe Moș imediat
       nextBtn.disabled = false;
       nextBtn.textContent = pay();
       fine.textContent = String(err?.message) === "400"
