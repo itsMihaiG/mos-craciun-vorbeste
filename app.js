@@ -326,7 +326,10 @@
   const extraPlatite = () => C.extra.filter((x) => extraVizibil(x) && $(`input[name=extra][value="${x.id}"]`, form)?.checked);
   // Tot ce primește (pentru server și e-mailuri): incluse + plătite
   const chosenExtras = () => [...C.extra.filter((x) => ales().inclus.includes(x.id)), ...extraPlatite()];
-  const total = () => Math.round((ales().pret + extraPlatite().reduce((s, x) => s + x.pret, 0)) * 100) / 100;
+  // Reducerea de pe cardul răzuit (cadou.js): aceeași rotunjire ca pe server, pe fiecare rând
+  const red = () => (window.mosCadou && window.mosCadou.pct) || 0;
+  const cuRed = (lei) => Math.round(lei * (100 - red())) / 100;
+  const total = () => Math.round([ales().pret, ...extraPlatite().map((x) => x.pret)].reduce((s, p) => s + cuRed(p) * 100, 0)) / 100;
   const isGirl = () => val("sex") === "fata";
   const doi = () => chosenExtras().some((x) => x.cereNume);
   const ageText = (a) => (a === 1 ? "1 an" : a + " ani");
@@ -414,6 +417,7 @@
     if (p.diploma) rows.push(["📜", "Diploma de copil cuminte", "o printezi din e-mail", "inclusă"]);
     if (p.apel) rows.push(["📞", "Apelul", "pornește când apeși linkul din e-mail", ""]);
     if (p.video) rows.push(["✉️", "Videoclipul", "pe e-mail, în cel mult 24 de ore", ""]);
+    if (red()) rows.push(["🎁", `Cadoul de la ${T.mos}`, "reducerea de pe cardul răzuit", `−${red()}%`]);
     $("#sumRows").innerHTML = rows
       .map(([e, t, s, p]) => `<li><span>${e}</span><div><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ""}</div>${p ? `<em>${p}</em>` : ""}</li>`)
       .join("");
@@ -534,6 +538,11 @@
     try { navigator.sendBeacon(C.orderEndpoint.replace(/\/api\/order$/, "/api/lead"), key); } catch {}
   }
   ["email", "telefon"].forEach((n) => f(n)?.addEventListener("change", () => lead()));
+  // Cardul răzuit (cadou.js) a dat reducerea: prețurile se refac, iar e-mailul dat acolo completează formularul
+  window.addEventListener("mos:cadou", (e) => {
+    if (e.detail?.email && !val("email")) f("email").value = e.detail.email;
+    render();
+  });
   form.addEventListener("pointerdown", () => pas(0), { once: true });
   form.addEventListener("focusin", () => pas(0), { once: true });
 
@@ -616,6 +625,7 @@
       ck: window.mosConsent && window.mosConsent() ? "da" : "nu", // pagina de după plată pornește pixelul doar cu acord
       text: script(),
       sarbatoare: T.id,
+      reducere: (window.mosCadou && window.mosCadou.tok) || "",
       data: new Date().toISOString(),
     };
   }
