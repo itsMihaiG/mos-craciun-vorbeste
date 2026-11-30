@@ -46,14 +46,17 @@ padding:26px 22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4);f
 transform:translateY(18px) scale(.96);transition:transform .35s cubic-bezier(.2,1.3,.4,1);
 max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
 .rz input{user-select:text;-webkit-user-select:text}
-.rz.gata .rz__p,.rz.gata .rz__h{display:none}
+.rz.gata .rz__p,.rz.gata .rz__h,.rz.gata .rz__e{display:none}
+.rz.gata .rz__card{aspect-ratio:16/6;transition:aspect-ratio .35s}
+.rz.gata .rz__sub b{font-size:44px}
+.rz.gata .rz__sub span{font-size:13.5px;margin-top:2px}
 .rz.on .rz__c{transform:none}
 .rz__x{position:absolute;top:8px;right:8px;width:38px;height:38px;border:0;border-radius:50%;background:#f3ebdf;color:#5b4a4a;
 font-size:22px;line-height:38px;cursor:pointer}
 .rz__x:hover{background:#eadfce}
 .rz__e{font-size:40px;line-height:1;margin-bottom:6px;animation:rzb 1.6s ease-in-out infinite}
 @keyframes rzb{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) scale(1.08)}}
-.rz h3{margin:0 0 6px;font-size:21px;line-height:1.25;color:#780000;font-weight:800}
+.rz h3{margin:0 26px 6px;font-size:21px;line-height:1.25;color:#780000;font-weight:800}
 .rz p{margin:0 0 14px;font-size:15px;line-height:1.45}
 .rz__card{position:relative;margin:0 auto 12px;width:100%;max-width:320px;aspect-ratio:16/9;border-radius:16px;overflow:hidden;
 box-shadow:0 6px 18px rgba(120,0,0,.25);touch-action:none;user-select:none;-webkit-user-select:none}
@@ -70,8 +73,9 @@ background:radial-gradient(circle at 50% 40%,#fff6d8,#ffe08a 70%,#f7c64a);color:
 background:#b22222;color:#fff;box-shadow:0 6px 0 #780000;transition:transform .1s}
 .rz__b:active{transform:translateY(3px);box-shadow:0 3px 0 #780000}
 .rz__b:disabled{opacity:.6}
-.rz__n{font-size:12px;color:#8a7272;margin:14px 0 0}
-.rz__err{color:#c8102e;font-size:13px;min-height:16px}
+.rz .rz__n{font-size:12.5px;line-height:1.4;color:#8a7272;margin:18px 0 0}
+.rz__err{color:#c8102e;font-size:13px;text-align:left}
+.rz__err:empty{display:none}
 .rz__f{position:absolute;pointer-events:none;font-size:22px;animation:rzf 1.4s ease-out forwards}
 @keyframes rzf{to{transform:translate(var(--x),var(--y)) rotate(360deg);opacity:0}}
 .rz-t{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:10001;background:#2e2e2e;color:#fff;
@@ -102,8 +106,11 @@ max-width:calc(100% - 32px);text-align:center;transition:opacity .4s}
   ["focusin", "pointerdown"].forEach((ev) => form && form.addEventListener(ev, () => (atins = true), { once: true }));
 
   const comandat = () => !!ss.get("comanda") || /[?&]plata=ok/.test(location.search);
+  const ruleaza = () => [...document.querySelectorAll("video, audio")].some((m) => !m.paused && !m.ended);
+  let miscat = 0; // ultima derulare: cardul apare într-o pauză, nu peste degetul care derulează
+  window.addEventListener("scroll", () => (miscat = Date.now()), { passive: true });
   const poate = () =>
-    !window.mosCadou && !atins && !comandat() && !ss.get("mc_rz_vazut") && !document.querySelector("dialog[open], .rz") &&
+    !window.mosCadou && !atins && !comandat() && !ss.get("mc_rz_vazut") && !document.querySelector("dialog[open], .rz") && !ruleaza() &&
     Date.now() - +(ls.get("mc_rz_x") || 0) > PAUZA && !!API;
 
   const prag = vizite > 1 ? REVENIRE : DUPA;
@@ -111,7 +118,7 @@ max-width:calc(100% - 32px);text-align:center;transition:opacity .4s}
   const tic = setInterval(() => {
     if (document.visibilityState !== "visible") return;
     sec++;
-    if (sec >= prag && poate()) { clearInterval(tic); deschide(); }
+    if (sec >= prag && Date.now() - miscat > 1200 && poate()) { clearInterval(tic); deschide(); }
     if (atins || window.mosCadou) clearInterval(tic);
   }, 1000);
   // Pe calculator: când mouse-ul pleacă spre bara de sus (închide tabul), dacă a stat măcar puțin
@@ -136,11 +143,11 @@ max-width:calc(100% - 32px);text-align:center;transition:opacity .4s}
 <div class="rz__card"><div class="rz__sub"><b>−${PCT}%</b><span>la orice surpriză de la ${T.mos.replace("Moș ", "Moș&nbsp;")}</span></div><canvas></canvas></div>
 <div class="rz__h">👆 Trage cu degetul peste ${NIC ? "ghetuță" : "card"}</div>
 <div class="rz__2" hidden>
-<p><b>Bravo! Ai câștigat ${PCT}% reducere.</b><br>Scrie unde să-ți trimitem cadoul și reducerea e a ta.</p>
+<p><b>Bravo! Ai câștigat ${PCT}% reducere.</b><br>Scrie-ți e-mailul și se aplică pe loc.</p>
 <form novalidate><input type="email" name="email" autocomplete="email" inputmode="email" placeholder="adresa ta de e-mail" required>
-<div class="rz__err"></div><button type="submit" class="rz__b">Vreau reducerea de ${PCT}% 🎁</button></form>
-<p class="rz__n">Îți trimitem un singur e-mail, cu reducerea. Fără reclame.</p></div>
-<div class="rz__3" hidden><p><b>Gata! Reducerea de ${PCT}% e a ta.</b><br>Se aplică singură când comanzi. Ți-am trimis-o și pe e-mail.</p>
+<div class="rz__err"></div><button type="submit" class="rz__b">Aplică reducerea de ${PCT}% 🎁</button></form>
+<p class="rz__n">🔒 Îți trimitem doar reducerea. Fără reclame.</p></div>
+<div class="rz__3" hidden><p><b>Gata! Reducerea de ${PCT}% e a ta.</b><br>E deja scăzută din prețuri. Ți-am trimis-o și pe e-mail, ca s-o ai și mai târziu.</p>
 <button type="button" class="rz__b rz__go">Alege surpriza ${T.emoji}</button></div></div>`;
     document.body.appendChild(wrap);
     const oldOverflow = document.body.style.overflow;
@@ -283,7 +290,7 @@ max-width:calc(100% - 32px);text-align:center;transition:opacity .4s}
         wrap.querySelector(".rz__3").hidden = false;
       } catch (x) {
         b.disabled = false;
-        b.textContent = `Vreau reducerea de ${PCT}% 🎁`;
+        b.textContent = `Aplică reducerea de ${PCT}% 🎁`;
         err.textContent = String(x?.message) === "email" ? "Scrie o adresă de e-mail corectă." : "Nu a mers acum. Mai încearcă o dată.";
       }
     });
