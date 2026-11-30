@@ -126,6 +126,31 @@ max-width:calc(100% - 32px);text-align:center;transition:opacity .4s}
     if (!e.relatedTarget && e.clientY <= 0 && sec >= 8 && poate()) { clearInterval(tic); deschide(); }
   });
 
+  const arata = () => { if (!poate()) return false; clearInterval(tic); deschide(); return true; };
+  // Pe telefon nu există „mouse spre bara de sus”. Semnele de plecare sunt altele:
+  // 1) derulează repede înapoi în sus (caută bara de adrese / butonul înapoi), 2) pleacă din tab și revine.
+  if (matchMedia("(pointer:coarse)").matches) {
+    let y0 = scrollY, t0 = Date.now(), yUlt = scrollY, iese = false, tIes = 0, nav = 0, plecat = 0;
+    document.addEventListener("click", (e) => { if (e.target.closest?.('a[href^="#"], button')) nav = Date.now(); }, true);
+    window.addEventListener("scroll", () => {
+      const now = Date.now(), y = scrollY;
+      // a urcat peste 450 px în jumătate de secundă, nu dintr-un link de pe pagină
+      if (y0 - y > 450 && sec >= 10 && now - nav > 1500) iese = true;
+      if (y > yUlt) iese = false; // s-a răzgândit și coboară iar
+      if (now - t0 > 500 || y > y0) { y0 = y; t0 = now; } // fereastră de 0,5 s; orice derulare în jos o repornește
+      yUlt = y;
+      clearTimeout(tIes);
+      if (iese) tIes = setTimeout(() => { iese = false; arata(); }, 350); // apare când derularea s-a oprit
+    }, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") plecat = Date.now();
+      else if (plecat && Date.now() - plecat > 4000 && sec >= 8) setTimeout(arata, 700);
+    });
+  }
+
+  // Unde se pierd oamenii: evenimente proprii în pixel (CardRazuit, CardInchis cu etapa), lângă ViewContent și Lead
+  const ev = (nume, p) => { try { window.fbq?.("trackCustom", nume, p || {}); } catch {} };
+
   // ---------- Fereastra ----------
   function deschide() {
     style();
@@ -156,6 +181,7 @@ max-width:calc(100% - 32px);text-align:center;transition:opacity .4s}
 
     const inchide = (x) => {
       if (x) ls.set("mc_rz_x", String(Date.now()));
+      if (!window.mosCadou) ev("CardInchis", { etapa: !mutari ? "neatins" : !gata ? "nerazuit" : "email", sarbatoare: T.id });
       wrap.classList.remove("on");
       document.body.style.overflow = oldOverflow;
       document.removeEventListener("keydown", esc);
@@ -236,6 +262,7 @@ max-width:calc(100% - 32px);text-align:center;transition:opacity .4s}
     function descopera() {
       if (gata) return;
       gata = true;
+      ev("CardRazuit", { sarbatoare: T.id });
       cv.style.opacity = "0";
       setTimeout(() => cv.remove(), 500);
       wrap.classList.add("gata");

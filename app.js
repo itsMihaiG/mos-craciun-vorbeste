@@ -32,7 +32,13 @@
   const prod = (id) => P.find((x) => x.id === id);
   const pretOpt = (id) => C.extra.find((x) => x.id === id)?.pret || 0;
   const separat = (p) => Math.round(((p.apel ? prod("apel").pret : 0) + (p.video ? prod("video").pret : 0)) * 100 + p.inclus.reduce((s, id) => s + pretOpt(id) * 100, 0)) / 100;
-  $$("[data-pretmin]").forEach((e) => (e.textContent = fmt(Math.min(...P.map((x) => x.pret)))));
+  // Reducerea de pe cardul răzuit (cadou.js): aceeași rotunjire ca pe server, pe fiecare rând
+  const red = () => (window.mosCadou && window.mosCadou.pct) || 0;
+  const cuRed = (lei) => Math.round(lei * (100 - red())) / 100;
+  const redTag = () => (red() ? `<em class="redtag">−${red()}% aplicat</em>` : "");
+  const pretMin = () => cuRed(Math.min(...P.map((x) => x.pret)));
+  const punePretMin = () => $$("[data-pretmin]").forEach((e) => (e.textContent = fmt(pretMin())));
+  punePretMin();
   $$("[data-pret-apel]").forEach((e) => (e.textContent = fmt(prod("apel")?.pret || 0)));
   $$("[data-garantie]").forEach((e) => (C.garantie ? (e.querySelector("span") || e).textContent = C.garantie : (e.hidden = true)));
 
@@ -83,7 +89,7 @@
   })();
 
   // Cardurile cu produse
-  $("#prodGrid").innerHTML = P.map((p) => {
+  const puneProduse = () => ($("#prodGrid").innerHTML = P.map((p) => {
     const sep = separat(p);
     return `<article class="pc${p.recomandat ? " pc--rec" : ""}">
       <div class="pc__img"><img src="${p.img}" alt="" loading="lazy" width="740" height="420">
@@ -91,10 +97,11 @@
         <div class="pc__over"><small>${esc(p.sub)}</small><b>${esc(p.nume)}</b></div></div>
       <button type="button" class="pc__toggle" aria-expanded="false"><span>Ce conține</span><i>+</i></button>
       <ul class="pc__list">${p.puncte.map((t) => `<li>${esc(t)}</li>`).join("")}${C.bonus ? `<li class="pc__gift">Cadou: ${esc(C.bonus.charAt(0).toLowerCase() + C.bonus.slice(1))}</li>` : ""}</ul>
-      <div class="pc__foot"><span class="pc__price">${sep > p.pret + 0.01 ? `<span class="pc__was"><s>${fmt(sep)} lei</s><em>−${fmt(Math.round((sep - p.pret) * 100) / 100)} lei</em></span>` : ""}<b>${fmt(p.pret)} lei</b></span>
+      <div class="pc__foot"><span class="pc__price">${red() ? `<span class="pc__was"><s>${fmt(p.pret)} lei</s>${redTag()}</span>` : sep > p.pret + 0.01 ? `<span class="pc__was"><s>${fmt(sep)} lei</s><em>−${fmt(Math.round((sep - p.pret) * 100) / 100)} lei</em></span>` : ""}<b>${fmt(cuRed(p.pret))} lei</b></span>
         <a class="btn${p.recomandat ? "" : " btn--line"}" href="#comanda" data-produs="${p.id}">Alege</a></div>
     </article>`;
-  }).join("");
+  }).join(""));
+  puneProduse();
 
   // Pe telefon lista fiecărui card stă închisă: se deschide din „Ce conține”
   $("#prodGrid").addEventListener("click", (e) => {
@@ -334,9 +341,6 @@
   const extraPlatite = () => C.extra.filter((x) => extraVizibil(x) && $(`input[name=extra][value="${x.id}"]`, form)?.checked);
   // Tot ce primește (pentru server și e-mailuri): incluse + plătite
   const chosenExtras = () => [...C.extra.filter((x) => ales().inclus.includes(x.id)), ...extraPlatite()];
-  // Reducerea de pe cardul răzuit (cadou.js): aceeași rotunjire ca pe server, pe fiecare rând
-  const red = () => (window.mosCadou && window.mosCadou.pct) || 0;
-  const cuRed = (lei) => Math.round(lei * (100 - red())) / 100;
   const total = () => Math.round([ales().pret, ...extraPlatite().map((x) => x.pret)].reduce((s, p) => s + cuRed(p) * 100, 0)) / 100;
   const isGirl = () => val("sex") === "fata";
   const doi = () => chosenExtras().some((x) => x.cereNume);
@@ -549,7 +553,10 @@
   // Cardul răzuit (cadou.js) a dat reducerea: prețurile se refac, iar e-mailul dat acolo completează formularul
   window.addEventListener("mos:cadou", (e) => {
     if (e.detail?.email && !val("email")) f("email").value = e.detail.email;
+    puneProduse();
+    punePretMin();
     render();
+    updSticky();
   });
   form.addEventListener("pointerdown", () => pas(0), { once: true });
   form.addEventListener("focusin", () => pas(0), { once: true });
@@ -758,13 +765,12 @@
   // Bara de jos pe mobil: apare după partea de sus. În formular rămâne, cu totalul și butonul pasului,
   // cât timp butonul formularului nu e pe ecran.
   const sticky = $("#sticky"), stickyT = $("#stickyT"), stickyGo = $("#stickyGo");
-  const stickyHtml = stickyT.innerHTML;
   let pastHero = false, onForm = false, btnSeen = false, inForm = false;
   updSticky = () => {
     inForm = onForm && cur <= LAST;
     sticky.classList.toggle("is-form", inForm);
     sticky.classList.toggle("is-on", inForm ? !btnSeen : pastHero);
-    stickyT.innerHTML = inForm ? `<b>${fmt(total())} RON</b> · ${esc(ales().nume)}` : stickyHtml;
+    stickyT.innerHTML = inForm ? `<b>${fmt(total())} RON</b>${redTag()} · ${esc(ales().nume)}` : `de la <b>${fmt(pretMin())} RON</b>${redTag()}`;
     stickyGo.textContent = inForm ? (cur === LAST ? "Plătește" : "Continuă") : "Comandă";
   };
   stickyGo.addEventListener("click", (e) => {
