@@ -16,7 +16,7 @@
       { data: "26.11.2026", text: "Băiatul meu a rămas fără cuvinte." },
       { data: "25.11.2026", text: "Foarte frumos, recomand." },
       { data: "25.11.2026", text: "Fetița vorbește și acum despre apel." },
-      { data: "24.11.2026", text: "Totul a mers bine, exact la ora aleasă." },
+      { data: "24.11.2026", text: "Totul a mers bine, Moșul a sunat imediat." },
       { data: "23.11.2026", text: "Drăguț, dar aș fi vrut să dureze mai mult." },
     ].map((r) => ({ nume: "Client verificat", ...r })),
   };
@@ -42,7 +42,7 @@
     const zi = (m, d) => Math.round((new Date(azi0.getFullYear(), m, d) - new Date(azi0.getFullYear(), azi0.getMonth(), azi0.getDate())) / 864e5);
     const zile = (n) => (n === 1 ? "o zi" : n % 100 >= 20 || n % 100 === 0 ? n + " de zile" : n + " zile");
     const cr = zi(11, 25);
-    const limita = '<span class="hide-m"> · intervalele din 24 decembrie sunt limitate</span>';
+    const limita = '<span class="hide-m"> · Moșul sună când apeși tu</span>';
     let t = "Comenzile pentru Crăciun sunt deschise!";
     if (cr > 1) t = `🎄 Mai sunt ${zile(cr)} până la Crăciun${limita}`;
     else if (cr === 1) t = "🎄 Mâine e Crăciunul! Moșul mai sună și azi";
@@ -471,7 +471,7 @@
     $$(".videoOnly", form).forEach((e) => (e.hidden = p.apel));
     $(".knows__rules").hidden = !p.apel;
     $$(".bump", form).forEach((l) => (l.hidden = !extraVizibil(C.extra.find((x) => x.id === l.dataset.x))));
-    prog[3].textContent = p.apel ? "Data" : "Livrare";
+    prog[3].textContent = p.apel ? "Contact" : "Livrare";
     $("#emailSub").textContent = p.apel ? "Aici trimitem linkul pentru apel" + (p.video ? " și videoclipul" : "") + ". Verifică să fie corect!" : "Aici trimitem videoclipul";
     $("#acordTxt").textContent = a
       ? `Sunt de acord ca datele de mai sus să fie folosite pentru ${p.apel ? "apel" : "videoclip"}.`
@@ -545,14 +545,24 @@
     return bad;
   };
 
+  // La fel ca phone_e164 din server: România fără prefix (07xx…, 7xx…, 407xx…), altă țară doar cu „+” sau „00”.
+  const telOk = (v) => {
+    const s = v.replace(/[\s().\-/]/g, "");
+    const intl = /^(\+|00)/.test(s);
+    let d = s.replace(/\D/g, "");
+    if (d.startsWith("00")) d = d.slice(2);
+    if (!intl) return /^0?[237]\d{8}$/.test(d) || /^40[237]\d{8}$/.test(d);
+    if (d.startsWith("40")) return /^40[237]\d{8}$/.test(d);
+    return /^[1-9]\d{7,14}$/.test(d);
+  };
+
   function validate(i) {
     let bad = false;
     if (i === 0) bad = flag(f("nume"), val("nume").length < 2);
     if (i === 1) bad = flag(null, !picked("laude").length && !val("laudaAlta"), $(".err", steps[1]));
     if (i === 3) {
-      const tel = val("telefon").replace(/[\s().-]/g, "");
       const apel = ales().apel;
-      const b1 = apel && flag(f("telefon"), !/^\+?\d{9,15}$/.test(tel));
+      const b1 = apel && flag(f("telefon"), !telOk(val("telefon")));
       const b2 = flag(f("email"), !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val("email")));
       const b3 = doi() && flag(f("nume2"), val("nume2").length < 2);
       const b4 = flag(null, !f("acord").checked, $('[data-for="acord"]', form));
