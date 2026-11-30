@@ -1,5 +1,6 @@
-// Pixelul Meta (Facebook) + bannerul de cookie-uri. Pixelul pornește DOAR după „Accept”.
-// ID-ul pixelului stă în config.js (metaPixel). Alegerea se ține în localStorage („ck” = „da” / „nu”).
+// Pixelul Meta (Facebook) + bannerul de cookie-uri. Acordul e considerat dat implicit: pixelul pornește la intrarea pe site,
+// fără banner. Bannerul apare doar din linkul „Setări cookie-uri” (data-ck), de unde vizitatorul îl poate opri („Doar necesare”).
+// ID-ul pixelului stă în config.js (metaPixel). Alegerea se ține în localStorage („ck” = „da” / „nu”; lipsă = acceptat).
 (() => {
   const ID = (window.CONFIG || {}).metaPixel;
   if (!ID) return;
@@ -16,13 +17,14 @@
     if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
     t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
     /* eslint-enable */
+    fbq("consent", "grant");
     fbq("init", ID);
     fbq("track", "PageView");
   }
 
-  // Folosit din app.js: mosTrack("InitiateCheckout", {...}). Nu face nimic fără acord.
+  // Folosit din app.js: mosTrack("InitiateCheckout", {...}). Nu face nimic dacă vizitatorul a oprit pixelul.
   window.mosTrack = (ev, params) => { if (loaded && window.fbq) fbq("track", ev, params || {}); };
-  window.mosConsent = () => get() === "da";
+  window.mosConsent = () => get() !== "nu";
 
   const css = `.ck{position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;max-width:560px;margin:0 auto;background:#fff;color:#2e2e2e;
 border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:16px 18px;font:15px/1.45 Montserrat,system-ui,sans-serif}
@@ -39,8 +41,8 @@ border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:16px 18px;font
     d.className = "ck";
     d.setAttribute("role", "dialog");
     d.setAttribute("aria-label", "Cookie-uri");
-    d.innerHTML = `<p>Folosim pixelul Meta (Facebook) ca să vedem ce reclame aduc comenzi și să le arătăm celor interesați. Îl pornim doar dacă ești de acord. <a href="confidentialitate.html#cookie">Detalii</a></p>
-<div class="ck__b"><button type="button" class="ck__n">Doar necesare</button><button type="button" class="ck__y">Accept</button></div>`;
+    d.innerHTML = `<p>🍪 <b>Îi dai un cookie lui Moș Crăciun?</b> Moșul folosește cookie-uri ca site-ul să meargă bine și ca vestea despre telefoanele lui să ajungă la cât mai mulți copii. <a href="confidentialitate.html#cookie">Detalii</a></p>
+<div class="ck__b"><button type="button" class="ck__n">Doar necesare</button><button type="button" class="ck__y">Îi dau un cookie 🎅</button></div>`;
     d.querySelector(".ck__y").onclick = () => { set("da"); d.remove(); load(); };
     d.querySelector(".ck__n").onclick = () => { set("nu"); d.remove(); if (loaded) location.reload(); }; // oprește pixelul deja pornit
     document.body.appendChild(d);
@@ -54,7 +56,5 @@ border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:16px 18px;font
     banner();
   });
 
-  const c = get();
-  if (c === "da") load();
-  else if (c !== "nu") (document.body ? banner() : document.addEventListener("DOMContentLoaded", banner));
+  if (get() !== "nu") load(); // acceptat automat; rămâne oprit doar pentru cine a ales „Doar necesare”
 })();

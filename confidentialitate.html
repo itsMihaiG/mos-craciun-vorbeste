@@ -50,7 +50,7 @@
   <p>Doar furnizorilor de care avem nevoie ca să funcționeze serviciul, care prelucrează datele în numele nostru și conform instrucțiunilor noastre:</p>
   <ul>
     <li>Stripe, pentru plata cu cardul;</li>
-    <li>Meta (Facebook), prin pixelul Meta, doar dacă ai acceptat cookie-urile de reclamă (vezi secțiunea 7);</li>
+    <li>Meta (Facebook), prin pixelul Meta, dacă nu ai oprit cookie-urile de reclamă (vezi secțiunea 7);</li>
     <li>furnizorul de voce și apeluri cu inteligență artificială (ElevenLabs), pentru videoclip și pentru convorbire;</li>
     <li>furnizorul de e-mail, pentru confirmări, videoclip și rezumatul apelului;</li>
     <li>furnizorul de găzduire a site-ului și a serverului (Render).</li>
@@ -69,8 +69,8 @@
 
   <h2 id="cookie">7. Cookie-uri și pixelul Meta</h2>
   <p><b>Necesare (mereu active):</b> browserul păstrează temporar comanda în timpul plății (sessionStorage), ca să-ți putem arăta confirmarea când te întorci de la Stripe, și alegerea ta despre cookie-uri (localStorage). Fonturile sunt încărcate de la Google Fonts.</p>
-  <p><b>Reclame (doar cu acordul tău):</b> folosim pixelul Meta (Facebook), oferit de Meta Platforms Ireland Ltd. El pune cookie-uri (de exemplu <code>_fbp</code>, păstrat până la 90 de zile) și îi trimite lui Meta ce pagini vezi, când începi o comandă și când plata reușește (produsul și suma, fără numele copilului sau alte date din formular). Așa aflăm ce reclame aduc comenzi și le arătăm oamenilor interesați. Temeiul este consimțământul tău (art. 6 alin. 1 lit. a GDPR); Meta poate transfera datele în SUA, în baza Cadrului UE-SUA privind protecția datelor. Detalii: <a href="https://www.facebook.com/privacy/policy" target="_blank" rel="noopener">politica Meta</a>.</p>
-  <p>Pixelul pornește doar dacă apeși „Accept” în bannerul de pe site. Îți poți schimba oricând alegerea: <a href="#" data-ck>Setări cookie-uri</a>.</p>
+  <p><b>Reclame (pornite implicit, le poți opri):</b> folosim pixelul Meta (Facebook), oferit de Meta Platforms Ireland Ltd. El pune cookie-uri (de exemplu <code>_fbp</code>, păstrat până la 90 de zile) și îi trimite lui Meta ce pagini vezi, când începi o comandă și când plata reușește (produsul și suma, fără numele copilului sau alte date din formular). Așa aflăm ce reclame aduc comenzi și le arătăm oamenilor interesați. Temeiul este interesul nostru legitim de a măsura și îmbunătăți reclamele (art. 6 alin. 1 lit. f GDPR); Meta poate transfera datele în SUA, în baza Cadrului UE-SUA privind protecția datelor. Detalii: <a href="https://www.facebook.com/privacy/policy" target="_blank" rel="noopener">politica Meta</a>.</p>
+  <p>Pixelul pornește automat când intri pe site, fără banner. Îl poți opri oricând alegând „Doar necesare” aici: <a href="#" data-ck>Setări cookie-uri</a>.</p>
 
   <h2>8. Siguranța datelor</h2>
   <p>Site-ul folosește conexiune criptată (HTTPS). Accesul la comenzi îl au doar persoanele care pregătesc surprizele.</p>
@@ -85,6 +85,6 @@
   </div>
 </footer>
 <script src="config.js?v=9"></script>
-<script src="pixel.js?v=1"></script>
+<script src="pixel.js?v=3"></script>
 </body>
 </html>
