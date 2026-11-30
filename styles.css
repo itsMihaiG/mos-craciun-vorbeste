@@ -886,3 +886,11 @@ legend{font-weight:700;font-size:28px;line-height:35px;padding:0;margin-bottom:4
   .footer__mail{font-size:clamp(15px,5.2vw,22px);overflow-wrap:anywhere;max-width:100%}
   .sticky__t{font-size:13.5px}
 }
+
+/* Treceri de culoare fără margini: alb (bandă) → crem (cum funcționează, produse) → crem în valul de deasupra formularului */
+.band{border-bottom:0;box-shadow:none}
+.usp,.usp:is(*){background:linear-gradient(#fff 0,var(--cream) 340px)}
+.prod{background:var(--cream)}
+.order__wave:not(.order__wave--bot) path{fill:var(--cream)}
+.order::before{background:var(--cream)}
+@media (max-width:599px){.usp,.usp:is(*){background:linear-gradient(#fff 0,var(--cream) 260px)}}
