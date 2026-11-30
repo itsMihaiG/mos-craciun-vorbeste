@@ -408,7 +408,7 @@
     const rows = [[p.apel ? "📞" : "🎬", p.nume, cap(val("nume")) + (doi() && val("nume2") ? " și " + cap(val("nume2")) : ""), fmt(p.pret) + " RON"]];
     C.extra.filter((x) => p.inclus.includes(x.id)).forEach((x) => rows.push([x.icon || "🎁", cap(x.nume.replace(/^Vreau (și )?/, "")), "inclus în pachet", ""]));
     extraPlatite().forEach((x) => rows.push([x.icon || "🎁", x.nume, "", "+" + fmt(x.pret) + " RON"]));
-    if (C.bonus) rows.push(["🎁", "Diploma de copil cuminte", "cadou, o printezi din e-mail", "gratuit"]);
+    if (p.diploma) rows.push(["📜", "Diploma de copil cuminte", "o printezi din e-mail", "inclusă"]);
     if (p.apel) rows.push(["📞", "Apelul", "pornește când apeși linkul din e-mail", ""]);
     if (p.video) rows.push(["✉️", "Videoclipul", "pe e-mail, în cel mult 24 de ore", ""]);
     $("#sumRows").innerHTML = rows
@@ -436,6 +436,7 @@
       if (x && !p.inclus.includes(id) && !platite.includes(x)) plus.push([x.scurt || x.nume, x.pret]);
     });
     const sep = Math.round(plus.reduce((t, x) => t + x[1], 0) * 100) / 100;
+    if (n.diploma && !p.diploma) plus.push(["diploma de copil cuminte", 0]);
     if (!plus.length || dif < 1 || dif >= sep) return;
     box.hidden = false;
     box.innerHTML = `<span class="upg__ico">⭐</span><span class="upg__t"><b>Fă-l ${esc(n.nume)}</b>

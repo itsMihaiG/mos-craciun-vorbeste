@@ -37,9 +37,10 @@ window.CONFIG = {
       puncte: ["Copilul vorbește, Moșul îi răspunde", "Îi știe numele, laudele și dorința", "Tu primești pe e-mail ce și-a dorit"],
     },
     {
-      id: "amintire", nume: "Pachetul Amintire", sub: "Apel + înregistrare + scrisoare", pret: 39.99, apel: true, video: false, inclus: ["mp3", "scrisoare"],
+      id: "amintire", nume: "Pachetul Amintire", sub: "Apel + înregistrare + scrisoare + diplomă", pret: 39.99, apel: true, video: false, inclus: ["mp3", "scrisoare"],
       img: "assets/clipa.jpg", eticheta: "recomandat", recomandat: true,
-      puncte: ["Apelul Moșului, când vrei tu", "Toată convorbirea în MP3, de păstrat", "Scrisoarea Moșului, de pus sub brad"],
+      diploma: true,
+      puncte: ["Apelul Moșului, când vrei tu", "Toată convorbirea în MP3, de păstrat", "Scrisoarea Moșului, de pus sub brad", "Diploma de copil cuminte, cu numele lui"],
     },
     {
       id: "video", nume: "Videoclip", sub: "Îi spune pe nume", pret: 49.99, apel: false, video: true, inclus: [],
@@ -49,12 +50,13 @@ window.CONFIG = {
     {
       id: "magic", nume: "Pachetul Magic", sub: "Videoclip + apel + tot restul", pret: 64.99, apel: true, video: true, inclus: ["mp3", "scrisoare"],
       img: "assets/p-magic.jpg", eticheta: "cel mai complet",
-      puncte: ["Videoclipul pe numele lui, de păstrat", "Apelul Moșului, când vrei tu", "Convorbirea în MP3 și scrisoarea Moșului"],
+      diploma: true,
+      puncte: ["Videoclipul pe numele lui, de păstrat", "Apelul Moșului, când vrei tu", "Convorbirea în MP3 și scrisoarea Moșului", "Diploma de copil cuminte, cu numele lui"],
     },
   ],
 
-  // Cadoul care vine la orice comandă (apare pe carduri și în sumarul comenzii). Pune "" ca să dispară.
-  bonus: "Diploma de copil cuminte, cu numele lui, de printat",
+  // Un cadou care ar veni la ORICE comandă (apare pe toate cardurile). Gol: diploma vine doar în pachetele cu `diploma: true`.
+  bonus: "",
 
   // Opțiuni la comandă. „doarApel” = apar doar la produsele cu apel; „doarCopil” = nu apar la surpriza pentru un adult.
   // Cele incluse într-un produs nu mai apar separat.
