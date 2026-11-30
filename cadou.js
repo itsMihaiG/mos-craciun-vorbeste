@@ -5,6 +5,7 @@
   const C = window.CONFIG || {};
   const T = Object.assign({ mos: "Moș Crăciun", id: "craciun", emoji: "🎄" }, window.TEMA || {});
   const API = (C.orderEndpoint || "").replace(/\/api\/order$/, "/api/cadou");
+  const NIC = T.id === "nicolae";
   const PCT = 10;
   const DUPA = 30; // secunde pe pagină, fără să fi atins formularul (prima vizită)
   const REVENIRE = 10; // secunde, când revine cineva care n-a comandat
@@ -129,11 +130,11 @@ max-width:calc(100% - 32px);text-align:center;transition:opacity .4s}
     wrap.setAttribute("aria-label", `Cadou de la ${T.mos}`);
     wrap.innerHTML = `<div class="rz__c">
 <button type="button" class="rz__x" aria-label="Închide">×</button>
-<div class="rz__e">🎁</div>
-<h3>${T.mos} ți-a lăsat un cadou!</h3>
-<p class="rz__p">Răzuiește cardul cu degetul ca să vezi ce ai primit ${T.emoji}</p>
+<div class="rz__e">${NIC ? "👢" : "🎁"}</div>
+<h3>${NIC ? "Moș Nicolae ți-a lăsat ceva în ghetuță!" : `${T.mos} ți-a lăsat un cadou!`}</h3>
+<p class="rz__p">${NIC ? "Răzuiește ghetuța cu degetul ca să vezi ce ai primit ✨" : `Răzuiește cardul cu degetul ca să vezi ce ai primit ${T.emoji}`}</p>
 <div class="rz__card"><div class="rz__sub"><b>−${PCT}%</b><span>la orice surpriză de la ${T.mos.replace("Moș ", "Moș&nbsp;")}</span></div><canvas></canvas></div>
-<div class="rz__h">👆 Trage cu degetul peste card</div>
+<div class="rz__h">👆 Trage cu degetul peste ${NIC ? "ghetuță" : "card"}</div>
 <div class="rz__2" hidden>
 <p><b>Bravo! Ai câștigat ${PCT}% reducere.</b><br>Scrie unde să-ți trimitem cadoul și reducerea e a ta.</p>
 <form novalidate><input type="email" name="email" autocomplete="email" inputmode="email" placeholder="adresa ta de e-mail" required>
@@ -168,6 +169,7 @@ max-width:calc(100% - 32px);text-align:center;transition:opacity .4s}
     let W = 0, H = 0;
     function picteaza() {
       const r = card.getBoundingClientRect();
+      if (!r.width || !r.height) return void setTimeout(picteaza, 120); // pagina nu e încă afișată: mai încercăm
       W = r.width; H = r.height;
       cv.width = W * dpr; cv.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -179,17 +181,29 @@ max-width:calc(100% - 32px);text-align:center;transition:opacity .4s}
       ctx.fillStyle = "rgba(255,255,255,.18)";
       ctx.font = "16px serif";
       for (let y = 10; y < H; y += 26) for (let x = (y / 26) % 2 ? 4 : 18; x < W; x += 28) ctx.fillText(y % 52 ? "❄" : "✦", x, y + 8);
-      // panglica aurie
-      ctx.fillStyle = "#f6c445";
-      ctx.fillRect(W / 2 - 9, 0, 18, H);
-      ctx.fillRect(0, H / 2 - 9, W, 18);
-      ctx.fillStyle = "#fff";
       ctx.textAlign = "center";
-      ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 6;
-      ctx.font = "800 20px Montserrat, system-ui, sans-serif";
-      ctx.fillText("RĂZUIEȘTE AICI", W / 2, H / 2 - 22);
-      ctx.font = "30px serif";
-      ctx.fillText("🎁", W / 2, H / 2 + 14);
+      if (NIC) { // ghetuța lui Moș Nicolae: blăniță albă sus, ghetuța mare la mijloc
+        ctx.fillStyle = "rgba(255,255,255,.92)";
+        ctx.fillRect(0, 0, W, 16);
+        for (let x = 0; x <= W; x += 22) { ctx.beginPath(); ctx.arc(x, 16, 11, 0, Math.PI * 2); ctx.fill(); }
+        ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 6;
+        ctx.font = "54px serif";
+        ctx.fillText("👢", W / 2, H / 2 + 26);
+        ctx.fillStyle = "#fff";
+        ctx.font = "800 19px Montserrat, system-ui, sans-serif";
+        ctx.fillText("RĂZUIEȘTE GHETUȚA", W / 2, H - 20);
+      } else {
+        // panglica aurie
+        ctx.fillStyle = "#f6c445";
+        ctx.fillRect(W / 2 - 9, 0, 18, H);
+        ctx.fillRect(0, H / 2 - 9, W, 18);
+        ctx.fillStyle = "#fff";
+        ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 6;
+        ctx.font = "800 20px Montserrat, system-ui, sans-serif";
+        ctx.fillText("RĂZUIEȘTE AICI", W / 2, H / 2 - 22);
+        ctx.font = "30px serif";
+        ctx.fillText("🎁", W / 2, H / 2 + 14);
+      }
       ctx.shadowBlur = 0;
       ctx.globalCompositeOperation = "destination-out";
     }
@@ -227,7 +241,7 @@ max-width:calc(100% - 32px);text-align:center;transition:opacity .4s}
     const sus = () => { jos = false; last = null; if (!gata) verifica(); };
     cv.addEventListener("pointerup", sus);
     cv.addEventListener("pointercancel", sus);
-    setTimeout(() => { if (!gata && !mutari) hint.innerHTML = "👆 Apasă și trage cu degetul peste cardul roșu"; }, 6000);
+    setTimeout(() => { if (!gata && !mutari) hint.innerHTML = `👆 Apasă și trage cu degetul peste ${NIC ? "ghetuța roșie" : "cardul roșu"}`; }, 6000);
 
     function confetti(el) {
       const r = el.getBoundingClientRect(), wr = wrap.querySelector(".rz__c").getBoundingClientRect();

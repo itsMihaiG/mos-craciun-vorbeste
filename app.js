@@ -28,7 +28,7 @@
   $$("[data-pay]").forEach((e) => (e.hidden = !(C.demo || C.paymentLink)));
 
   // Produse și prețuri
-  const P = C.produse || [];
+  const P = (C.produse || []).filter((p) => !p.ascuns); // nicolae.js ascunde videoclipul când nu mai ajunge la timp
   const prod = (id) => P.find((x) => x.id === id);
   const pretOpt = (id) => C.extra.find((x) => x.id === id)?.pret || 0;
   const separat = (p) => Math.round(((p.apel ? prod("apel").pret : 0) + (p.video ? prod("video").pret : 0)) * 100 + p.inclus.reduce((s, id) => s + pretOpt(id) * 100, 0)) / 100;
@@ -45,10 +45,12 @@
     const zi = (m, d) => Math.round((new Date(azi0.getFullYear(), m, d) - new Date(azi0.getFullYear(), azi0.getMonth(), azi0.getDate())) / 864e5);
     const zile = (n) => (n === 1 ? "o zi" : n % 100 >= 20 || n % 100 === 0 ? n + " de zile" : n + " zile");
     const cr = zi(T.luna, T.zi);
-    const limita = '<span class="hide-m"> · Moșul sună când apeși tu</span>';
+    const limita = `<span class="hide-m">${T.limita || " · Moșul sună când apeși tu"}</span>`;
     let t = `Comenzile pentru ${T.sarb} sunt deschise!`;
-    if (cr > 1) t = `${T.emoji} Mai sunt ${zile(cr)} până la ${T.sarb}${limita}`;
-    else if (cr === 1) t = `${T.emoji} Mâine ${T.maine}! Moșul mai sună și azi`;
+    if (cr > 3) t = `${T.emoji} Mai sunt ${zile(cr)} până la ${T.sarb}${limita}`;
+    else if (cr > 1) t = `⏳ Doar ${zile(cr)} până la ${T.sarb}${limita}`;
+    else if (cr === 1) t = T.ajun || `${T.emoji} Mâine ${T.maine}! Moșul mai sună și azi`;
+    else if (cr === 0) t = `${T.emoji} Azi ${T.azi || "e Crăciunul"}! Moșul sună chiar acum`;
     $(".bar").innerHTML = t;
   })();
   if (C.program) $("#program").textContent = "Suntem disponibili " + C.program;
@@ -65,6 +67,12 @@
       const now = new Date();
       const tinta = new Date(now.getFullYear(), T.luna, T.zi);
       const ms = Math.max(0, tinta - now);
+      if (now.getMonth() === T.luna && now.getDate() === T.zi) { // chiar în ziua sărbătorii: fără zerouri
+        const lbl = $(".band__lbl");
+        if (lbl) lbl.textContent = `Azi ${T.azi || "e Crăciunul"}! Moșul sună chiar acum 📞`;
+        $$(".band__box").forEach((b) => (b.hidden = true));
+        return;
+      }
       $("#cdZile").textContent = pad(Math.floor(ms / 864e5));
       $("#cdOre").textContent = pad(Math.floor(ms / 36e5) % 24);
       $("#cdMin").textContent = pad(Math.floor(ms / 6e4) % 60);
@@ -672,7 +680,7 @@
       if (!r.ok) throw new Error(r.status);
       const res = await r.json().catch(() => ({}));
       try { sessionStorage.setItem("comanda", JSON.stringify(o)); } catch {}
-      if (res.checkoutUrl) window.mosTrack?.("InitiateCheckout", { value: o.total, currency: "RON", content_ids: [o.produs], content_type: "product" });
+      if (res.checkoutUrl) window.mosTrack?.("InitiateCheckout", { value: o.total, currency: "RON", content_ids: [o.produs], content_type: "product", content_category: T.id });
       if (res.checkoutUrl) setTimeout(() => { location.href = res.checkoutUrl; }, window.mosConsent?.() ? 300 : 0); // pagina de plată Stripe (pauză scurtă ca pixelul să apuce să trimită)
       else if (res.test) {
         done(o, false);
