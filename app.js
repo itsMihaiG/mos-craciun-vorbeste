@@ -79,7 +79,7 @@
         <span class="pc__tag${p.live ? " pc__tag--live" : ""}${p.recomandat ? " pc__tag--gold" : ""}">${esc(p.eticheta || "")}</span>
         <div class="pc__over"><small>${esc(p.sub)}</small><b>${esc(p.nume)}</b></div></div>
       <ul class="pc__list">${p.puncte.map((t) => `<li>${esc(t)}</li>`).join("")}${C.bonus ? `<li class="pc__gift">Cadou: ${esc(C.bonus.charAt(0).toLowerCase() + C.bonus.slice(1))}</li>` : ""}</ul>
-      <div class="pc__foot"><span class="pc__price"><b>${fmt(p.pret)} lei</b>${sep > p.pret + 0.01 ? `<s>${fmt(sep)} lei separat</s><em>economisești ${fmt(Math.round((sep - p.pret) * 100) / 100)} lei</em>` : ""}</span>
+      <div class="pc__foot"><span class="pc__price">${sep > p.pret + 0.01 ? `<span class="pc__was"><s>${fmt(sep)} lei</s><em>−${fmt(Math.round((sep - p.pret) * 100) / 100)} lei</em></span>` : ""}<b>${fmt(p.pret)} lei</b></span>
         <a class="btn${p.recomandat ? "" : " btn--line"}" href="#comanda" data-produs="${p.id}">Alege</a></div>
     </article>`;
   }).join("");
@@ -287,7 +287,6 @@
   pickBox.innerHTML = P.map((p) => `<button type="button" role="radio" data-p="${p.id}"><b>${esc(p.nume)}</b><span>${fmt(p.pret)} lei</span></button>`).join("");
   const setProdus = (id) => {
     if (!prod(id)) return;
-    if (adult() && prod(id).apel) id = (P.find((x) => !x.apel) || P[0]).id;
     produsId = id;
     syncProdus();
   };
@@ -306,7 +305,7 @@
       <span class="bump__t"><b>${esc(x.nume)}</b>${x.desc ? `<small>${esc(x.desc)}</small>` : ""}</span><span class="bump__p">+${fmt(x.pret)} RON</span>`;
     extrasBox.append(l);
   });
-  const extraVizibil = (x) => !ales().inclus.includes(x.id) && (!x.doarApel || ales().apel) && !((x.cereNume || x.doarCopil) && adult());
+  const extraVizibil = (x) => !ales().inclus.includes(x.id) && (!x.doarApel || ales().apel);
 
 
   const picked = (group) => $$(`[data-chips="${group}"] input:checked`, form);
@@ -400,7 +399,7 @@
     const rows = [[p.apel ? "📞" : "🎬", p.nume, cap(val("nume")) + (doi() && val("nume2") ? " și " + cap(val("nume2")) : ""), fmt(p.pret) + " RON"]];
     C.extra.filter((x) => p.inclus.includes(x.id)).forEach((x) => rows.push([x.icon || "🎁", cap(x.nume.replace(/^Vreau (și )?/, "")), "inclus în pachet", ""]));
     extraPlatite().forEach((x) => rows.push([x.icon || "🎁", x.nume, "", "+" + fmt(x.pret) + " RON"]));
-    if (C.bonus && !adult()) rows.push(["🎁", "Diploma de copil cuminte", "cadou, o printezi din e-mail", "gratuit"]);
+    if (C.bonus) rows.push(["🎁", "Diploma de copil cuminte", "cadou, o printezi din e-mail", "gratuit"]);
     if (p.apel) rows.push(["📞", "Apelul", "pornește când apeși linkul din e-mail", ""]);
     if (p.video) rows.push(["✉️", "Videoclipul", "pe e-mail, în cel mult 24 de ore", ""]);
     $("#sumRows").innerHTML = rows
@@ -416,7 +415,7 @@
   function drawUpg() {
     const box = $("#upg"), p = ales(), n = prod(URM[p.id]);
     box.hidden = true;
-    if (!n || adult() || cur !== LAST) return;
+    if (!n || cur !== LAST) return;
     const platite = extraPlatite();
     const dupa = n.pret + platite.filter((x) => !n.inclus.includes(x.id)).reduce((t, x) => t + x.pret, 0);
     const dif = Math.round((dupa - total()) * 100) / 100;
@@ -439,16 +438,13 @@
     if (b) setProdus(b.dataset.upg);
   });
 
-  // „Ce știe Moșul”: doar datele completate, nu ce va spune
+  // În dreapta formularului: ce conține varianta aleasă
   function drawKnows() {
-    const lista = [
-      ["Nume", val("vocativ") || cap(val("nume"))],
-      [adult() ? "" : "Vârsta", adult() ? "" : ageText(+val("varsta"))],
-      ["Laude", [...labels("laude"), val("laudaAlta")].filter(Boolean).join(", ")],
-      [adult() ? "Cu umor" : "De exersat", [...labels("sfat"), val("sfatAlt")].filter(Boolean).join(", ")],
-      ["Dorința", val("cadou")],
-    ].filter(([k]) => k);
-    $("#knowsList").innerHTML = lista.map(([k, v]) => `<dt>${k}</dt><dd${v ? "" : ' class="gol"'}>${esc(v || "încă nu știe")}</dd>`).join("");
+    const p = ales();
+    $("#knowsH").textContent = "Ce conține " + p.nume;
+    $("#knowsList").innerHTML = [...p.puncte, ...(C.bonus ? ["Cadou: " + C.bonus.charAt(0).toLowerCase() + C.bonus.slice(1)] : [])]
+      .map((t) => `<li>${esc(t)}</li>`)
+      .join("");
   }
 
   // Ce se schimbă când alegi alt produs sau „pentru cine”
@@ -459,9 +455,8 @@
       const on = b.dataset.p === p.id;
       b.classList.toggle("is-on", on);
       b.setAttribute("aria-checked", on);
-      b.disabled = a && prod(b.dataset.p).apel;
     });
-    $("#pickNote").hidden = !a;
+    $("#pickNote").textContent = p.sub || "";
     $$(".callOnly", form).forEach((e) => (e.hidden = !p.apel));
     $$(".videoOnly", form).forEach((e) => (e.hidden = p.apel));
     $(".knows__rules").hidden = !p.apel;
@@ -469,7 +464,7 @@
     prog[3].textContent = p.apel ? "Data" : "Livrare";
     $("#emailSub").textContent = p.apel ? "Aici trimitem linkul pentru apel" + (p.video ? " și videoclipul" : "") + ". Verifică să fie corect!" : "Aici trimitem videoclipul";
     $("#acordTxt").textContent = a
-      ? "Sunt de acord ca datele de mai sus să fie folosite pentru videoclip."
+      ? `Sunt de acord ca datele de mai sus să fie folosite pentru ${p.apel ? "apel" : "videoclip"}.`
       : `Sunt părintele sau tutorele copilului și sunt de acord ca datele de mai sus să fie folosite pentru ${p.apel ? "apel" : "videoclip"}.`;
     $("#sideProd").textContent = p.nume;
     $("#sidePret").textContent = fmt(p.pret);

@@ -843,3 +843,12 @@ legend{font-weight:700;font-size:28px;line-height:35px;padding:0;margin-bottom:4
   .upg__t{flex:1 1 0}
   .upg button{flex:1 1 100%;padding:11px 16px}
 }
+
+/* ---------- ce conține varianta aleasă + preț mai clar pe carduri ---------- */
+.knows__list{list-style:none;margin:0 0 4px;padding:0;display:grid;gap:9px;font-size:14px;line-height:1.4}
+.knows__list li{position:relative;padding-left:24px}
+.knows__list li::before{content:"✓";position:absolute;left:0;top:0;color:var(--gold);font-weight:800}
+.pick-note{text-align:center;font-style:italic}
+.pc__was{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.pc__price .pc__was s{font-size:14px;color:var(--mute)}
+.pc__price .pc__was em{font-style:normal;font-size:12px;font-weight:800;color:#1f7a43;background:#e2f3e7;border-radius:999px;padding:2px 9px;margin:0}

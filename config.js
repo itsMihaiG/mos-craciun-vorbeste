@@ -24,7 +24,7 @@ window.CONFIG = {
   garantie: "Dacă Moșul nu ajunge la el, îți dăm banii înapoi.",
 
   // Sunetul de la „Ascultă-l pe Moș Crăciun”. Înlocuiește cu înregistrarea unui apel adevărat (ex. "assets/apel-demo.mp3").
-  demoAudio: "assets/apel-demo.mp3",
+  demoAudio: "assets/apel-demo.mp3?v=2",
 
   // Produsele, în ordinea de pe site (după preț). Pe telefon, cel cu `recomandat: true` apare primul.
   // apel: true = Moșul sună (cere telefonul; apelul pornește din linkul primit pe e-mail). video: true = faci tu videoclipul și îl trimiți pe e-mail.
