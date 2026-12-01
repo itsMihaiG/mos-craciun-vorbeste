@@ -307,7 +307,7 @@
   const val = (n) => (f(n)?.value || "").trim();
 
   // Produsul ales (butoanele de sus din formular) și pentru cine e surpriza
-  let produsId = (P.find((x) => x.recomandat) || prod("apel") || P[0]).id;
+  let produsId = (prod("apel") || P[0]).id; // apelul de 29,99 e preselectat: prețul din reclamă = prețul de la plată
   const ales = () => prod(produsId);
   const adult = () => val("pentru") === "adult";
   const pickBox = $("#pickProd");
