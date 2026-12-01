@@ -34,7 +34,7 @@
   addEventListener("resize", z);
 })();
 </script>
-<link rel="stylesheet" href="styles.css?v=15">
+<link rel="stylesheet" href="styles.css?v=16">
 </head>
 <body>
 
@@ -113,7 +113,7 @@
       </button>
     </div>
     <div class="stats">
-      <span class="stats__price"><b>de la <span data-pretmin>29,99</span> RON</b><span>plată o singură dată</span></span>
+      <span class="stats__price"><b>de la <span data-pretmin>29,99</span> RON</b><span data-oferta>plată o singură dată</span></span>
       <span class="stats__sep stats__sep--p"></span>
       <span class="rating js-rating">
         <svg class="g" aria-hidden="true"><use href="#gg"/></svg>
@@ -241,6 +241,7 @@
   <div class="wrap">
     <h2 class="title">Alege surpriza</h2>
     <p class="prod__sub">Alege cum ajunge Moș Nicolae la copilul tău. Datele le completezi o singură dată, în două minute.</p>
+    <p class="azi" data-azi hidden></p>
     <div class="prod__grid" id="prodGrid"></div>
     <p class="prod__incl"><b>Toate includ:</b>
       <span data-bonus>🎁 <span></span></span>
@@ -406,6 +407,7 @@
         <p class="side__old" id="oldPrice" hidden><s></s></p>
         <p class="side__prod" id="sideProd">Apelul Moșului</p>
         <p class="side__price"><b><span id="sidePret">29,99</span> RON</b></p>
+        <p class="side__azi" data-azi-scurt hidden></p>
         <p class="side__safe" data-garantie>🛡️ <span></span></p>
         <button class="sample sample--dark" type="button" data-audio aria-label="Ascultă-l pe Moș Nicolae">
           <span class="sample__play"><svg aria-hidden="true"><use href="#play"/></svg></span>
@@ -675,10 +677,10 @@
   <a class="btn" href="#comanda">Vreau și eu surpriza</a>
 </dialog>
 
-<script src="config.js?v=16"></script>
+<script src="config.js?v=17"></script>
 <script src="nicolae.js?v=2"></script>
 <script src="pixel.js?v=3"></script>
-<script src="app.js?v=31"></script>
+<script src="app.js?v=32"></script>
 <script src="cadou.js?v=5"></script>
 </body>
 </html>

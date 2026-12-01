@@ -30,25 +30,26 @@ window.CONFIG = {
   // apel: true = Moșul sună (cere telefonul; apelul pornește din linkul primit pe e-mail). video: true = faci tu videoclipul și îl trimiți pe e-mail.
   // inclus: opțiuni din `extra` care vin în preț. „separat” se calculează singur din prețurile reale de mai jos.
   // Prețurile trebuie să fie la fel ca în server/app.py (PRODUSE și EXTRA).
+  // vechi: prețul de dinainte, afișat tăiat cu „−X% doar azi”. Cele cu pachet (inclus/apel+video) apar cu roșu, cele simple cu verde.
   produse: [
     {
-      id: "apel", nume: "Apelul Moșului", sub: "Telefonul sună, Moșul vorbește", pret: 29.99, apel: true, video: false, inclus: [],
+      id: "apel", nume: "Apelul Moșului", sub: "Telefonul sună, Moșul vorbește", pret: 29.99, vechi: 50, apel: true, video: false, inclus: [],
       img: "assets/p-apel.jpg", eticheta: "≈5 minute · sună când apeși", live: true,
       puncte: ["Copilul vorbește, Moșul îi răspunde", "Îi știe numele, laudele și dorința", "Tu primești pe e-mail ce și-a dorit"],
     },
     {
-      id: "amintire", nume: "Pachetul Amintire", sub: "Apel + înregistrare + scrisoare + diplomă", pret: 39.99, apel: true, video: false, inclus: ["mp3", "scrisoare"],
+      id: "amintire", nume: "Pachetul Amintire", sub: "Apel + înregistrare + scrisoare + diplomă", pret: 39.99, vechi: 79.99, apel: true, video: false, inclus: ["mp3", "scrisoare"],
       img: "assets/clipa.jpg", eticheta: "recomandat", recomandat: true,
       diploma: true,
       puncte: ["Apelul Moșului, când vrei tu", "Toată convorbirea în MP3, de păstrat", "Scrisoarea Moșului, de pus sub brad", "Diploma de copil cuminte, cu numele lui"],
     },
     {
-      id: "video", nume: "Videoclip", sub: "Îi spune pe nume", pret: 49.99, apel: false, video: true, inclus: [],
+      id: "video", nume: "Videoclip", sub: "Îi spune pe nume", pret: 49.99, vechi: 79.99, apel: false, video: true, inclus: [],
       img: "assets/p-video.jpg", eticheta: "~1 minut · gata în 24 de ore",
       puncte: ["Moșul îl strigă pe nume și îl laudă", "Îi dă un sfat blând și îi urează Crăciun fericit", "Vine pe e-mail, îl trimiți și bunicilor"],
     },
     {
-      id: "magic", nume: "Pachetul Magic", sub: "Videoclip + apel + tot restul", pret: 64.99, apel: true, video: true, inclus: ["mp3", "scrisoare"],
+      id: "magic", nume: "Pachetul Magic", sub: "Videoclip + apel + tot restul", pret: 64.99, vechi: 129.99, apel: true, video: true, inclus: ["mp3", "scrisoare"],
       img: "assets/p-magic.jpg", eticheta: "cel mai complet",
       diploma: true,
       puncte: ["Videoclipul pe numele lui, de păstrat", "Apelul Moșului, când vrei tu", "Convorbirea în MP3 și scrisoarea Moșului", "Diploma de copil cuminte, cu numele lui"],

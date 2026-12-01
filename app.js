@@ -37,7 +37,16 @@
   const cuRed = (lei) => Math.round(lei * (100 - red())) / 100;
   const redTag = () => (red() ? `<em class="redtag">−${red()}% aplicat</em>` : "");
   const pretMin = () => cuRed(Math.min(...P.map((x) => x.pret)));
-  const punePretMin = () => $$("[data-pretmin]").forEach((e) => (e.textContent = fmt(pretMin())));
+  // Reducerea afișată („doar azi”): prețul vechi tăiat + procentul. Pachetele cu roșu, cele simple cu verde.
+  const off = (p) => (p && p.vechi > p.pret ? Math.round((1 - p.pret / p.vechi) * 100) : 0);
+  const offCls = (p) => (p.inclus.length || (p.apel && p.video) ? "off--hot" : "off--ok");
+  const ieftin = () => P.reduce((a, x) => (x.pret < a.pret ? x : a), P[0]);
+  const maxOff = () => Math.max(0, ...P.map(off));
+  const punePretMin = () => {
+    $$("[data-pretmin]").forEach((e) => (e.textContent = fmt(pretMin())));
+    const m = ieftin();
+    if (off(m)) $$("[data-oferta]").forEach((e) => (e.innerHTML = `<s>${fmt(m.vechi)} RON</s> <em class="${offCls(m)}">−${off(m)}% doar azi</em>`));
+  };
   punePretMin();
   $$("[data-pret-apel]").forEach((e) => (e.textContent = fmt(prod("apel")?.pret || 0)));
   $$("[data-garantie]").forEach((e) => (C.garantie ? (e.querySelector("span") || e).textContent = C.garantie : (e.hidden = true)));
@@ -57,8 +66,22 @@
     else if (cr > 1) t = `⏳ Doar ${zile(cr)} până la ${T.sarb}${limita}`;
     else if (cr === 1) t = T.ajun || `${T.emoji} Mâine ${T.maine}! Moșul mai sună și azi`;
     else if (cr === 0) t = `${T.emoji} Azi ${T.azi || "e Crăciunul"}! Moșul sună chiar acum`;
+    if (maxOff() && cr > 1) t = `🔥 <b>Reduceri de până la ${maxOff()}% doar azi</b><span class="hide-m"> · ${t.replace(/<[^>]+>/g, "")}</span>`;
     $(".bar").innerHTML = t;
   })();
+  // Mesajele „doar azi”: reducerea e azi, dar apelul îl face când vrea, până la sărbătoare
+  if (maxOff()) {
+    const LUNI = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"];
+    const d = new Date(), azi = `${d.getDate()} ${LUNI[d.getMonth()]}`;
+    $$("[data-azi]").forEach((e) => {
+      e.innerHTML = `<span class="azi__ico">⏰</span><span><b>Reducerea e valabilă doar azi, ${azi}.</b> Comanzi acum la preț redus, iar apelul îl programezi în ce zi vrei tu, până la ${esc(T.sarb)}.</span>`;
+      e.hidden = false;
+    });
+    $$("[data-azi-scurt]").forEach((e) => {
+      e.innerHTML = `⏰ <b>Preț redus doar azi.</b> Moșul sună în ce zi alegi tu, până la ${esc(T.sarb)}.`;
+      e.hidden = false;
+    });
+  }
   if (C.program) $("#program").textContent = "Suntem disponibili " + C.program;
   $$("[data-nota]").forEach((e) => (e.textContent = D.nota || ""));
   $$("[data-numar]").forEach((e) => (e.textContent = D.numarApeluri || ""));
@@ -92,12 +115,12 @@
   const puneProduse = () => ($("#prodGrid").innerHTML = P.map((p) => {
     const sep = separat(p);
     return `<article class="pc${p.recomandat ? " pc--rec" : ""}">
-      <div class="pc__img"><img src="${p.img}" alt="" loading="lazy" width="740" height="420">
+      <div class="pc__img"><img src="${p.img}" alt="" loading="lazy" width="740" height="420">${off(p) ? `<span class="pc__off ${offCls(p)}">−${off(p)}%</span>` : ""}
         <span class="pc__tag${p.live ? " pc__tag--live" : ""}${p.recomandat ? " pc__tag--gold" : ""}">${esc(p.eticheta || "")}</span>
         <div class="pc__over"><small>${esc(p.sub)}</small><b>${esc(p.nume)}</b></div></div>
       <button type="button" class="pc__toggle" aria-expanded="false"><span>Ce conține</span><i>+</i></button>
       <ul class="pc__list">${p.puncte.map((t) => `<li>${esc(t)}</li>`).join("")}${C.bonus ? `<li class="pc__gift">Cadou: ${esc(C.bonus.charAt(0).toLowerCase() + C.bonus.slice(1))}</li>` : ""}</ul>
-      <div class="pc__foot"><span class="pc__price">${red() ? `<span class="pc__was"><s>${fmt(p.pret)} lei</s>${redTag()}</span>` : sep > p.pret + 0.01 ? `<span class="pc__was"><s>${fmt(sep)} lei</s><em>−${fmt(Math.round((sep - p.pret) * 100) / 100)} lei</em></span>` : ""}<b>${fmt(cuRed(p.pret))} lei</b></span>
+      <div class="pc__foot"><span class="pc__price">${off(p) ? `<span class="pc__pct ${offCls(p)}">Redus ${off(p)}% · doar azi</span><span class="pc__was"><s>${fmt(p.vechi)} lei</s>${redTag()}</span>` : red() ? `<span class="pc__was"><s>${fmt(p.pret)} lei</s>${redTag()}</span>` : sep > p.pret + 0.01 ? `<span class="pc__was"><s>${fmt(sep)} lei</s><em>−${fmt(Math.round((sep - p.pret) * 100) / 100)} lei</em></span>` : ""}<b>${fmt(cuRed(p.pret))} lei</b></span>
         <a class="btn${p.recomandat ? "" : " btn--line"}" href="#comanda" data-produs="${p.id}">Alege</a></div>
     </article>`;
   }).join(""));
@@ -311,7 +334,7 @@
   const ales = () => prod(produsId);
   const adult = () => val("pentru") === "adult";
   const pickBox = $("#pickProd");
-  pickBox.innerHTML = P.map((p) => `<button type="button" role="radio" data-p="${p.id}"><b>${esc(p.nume)}</b><span>${fmt(p.pret)} lei</span></button>`).join("");
+  pickBox.innerHTML = P.map((p) => `<button type="button" role="radio" data-p="${p.id}"><b>${esc(p.nume)}</b><span>${off(p) ? `<s>${fmt(p.vechi)}</s> ` : ""}${fmt(p.pret)} lei</span>${off(p) ? `<i class="${offCls(p)}">−${off(p)}%</i>` : ""}</button>`).join("");
   const setProdus = (id) => {
     if (!prod(id)) return;
     produsId = id;
@@ -498,6 +521,9 @@
       : `Sunt părintele sau tutorele copilului și sunt de acord ca datele de mai sus să fie folosite pentru ${p.apel ? "apel" : "videoclip"}`) + termeni;
     $("#sideProd").textContent = p.nume;
     $("#sidePret").textContent = fmt(p.pret);
+    const old = $("#oldPrice");
+    old.hidden = !off(p);
+    if (off(p)) old.innerHTML = `<s>${fmt(p.vechi)} RON</s> <em class="${offCls(p)}">−${off(p)}% doar azi</em>`;
     // textele pentru copil / adult
     $$("[data-k]", form).forEach((e) => (e.textContent = a ? e.dataset.a : e.dataset.k));
     $("#ageFld").hidden = a;
@@ -772,7 +798,7 @@
     inForm = onForm && cur <= LAST;
     sticky.classList.toggle("is-form", inForm);
     sticky.classList.toggle("is-on", inForm ? !btnSeen : pastHero);
-    stickyT.innerHTML = inForm ? `<b>${fmt(total())} RON</b>${redTag()} · ${esc(ales().nume)}` : `de la <b>${fmt(pretMin())} RON</b>${redTag()}`;
+    stickyT.innerHTML = inForm ? `<b>${fmt(total())} RON</b>${redTag()} · ${esc(ales().nume)}` : `de la <b>${fmt(pretMin())} RON</b>${redTag() || (off(ieftin()) ? `<em class="sticky__off">−${off(ieftin())}%</em>` : "")}`;
     stickyGo.textContent = inForm ? (cur === LAST ? "Plătește" : "Continuă") : "Comandă";
   };
   stickyGo.addEventListener("click", (e) => {
