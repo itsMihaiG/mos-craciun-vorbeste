@@ -492,9 +492,10 @@
     $$(".bump", form).forEach((l) => (l.hidden = !extraVizibil(C.extra.find((x) => x.id === l.dataset.x))));
     prog[3].textContent = p.apel ? "Contact" : "Livrare";
     $("#emailSub").textContent = p.apel ? "Îți trimitem doar linkul apelului" + (p.video ? " și videoclipul" : "") + ". Fără reclame. Verifică să fie corect!" : "Îți trimitem doar videoclipul. Fără reclame.";
-    $("#acordTxt").textContent = a
+    const contact = " Pot fi contactat prin e-mail, telefon sau SMS în legătură cu această comandă, inclusiv dacă nu o finalizez.";
+    $("#acordTxt").textContent = (a
       ? `Sunt de acord ca datele de mai sus să fie folosite pentru ${p.apel ? "apel" : "videoclip"}.`
-      : `Sunt părintele sau tutorele copilului și sunt de acord ca datele de mai sus să fie folosite pentru ${p.apel ? "apel" : "videoclip"}.`;
+      : `Sunt părintele sau tutorele copilului și sunt de acord ca datele de mai sus să fie folosite pentru ${p.apel ? "apel" : "videoclip"}.`) + contact;
     $("#sideProd").textContent = p.nume;
     $("#sidePret").textContent = fmt(p.pret);
     // textele pentru copil / adult
