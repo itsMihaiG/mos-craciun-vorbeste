@@ -289,6 +289,7 @@ legend{font-weight:700;font-size:28px;line-height:35px;padding:0;margin-bottom:4
 .form__note i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#00b539;margin-right:8px;vertical-align:1px;animation:pulse 2s ease-in-out infinite}
 .form__note span{transition:opacity .3s}
 .form__note.is-fading span{opacity:0}
+.form__safe{text-align:center;font-size:14px;line-height:1.4;color:var(--ink);margin-top:14px}
 @keyframes pulse{50%{box-shadow:0 0 0 5px rgba(0,181,57,.18)}}
 .step--done{text-align:center}
 .step--done:focus{outline:0}

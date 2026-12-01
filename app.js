@@ -575,6 +575,7 @@
     nextBtn.hidden = i > LAST;
     note.hidden = i >= LAST;
     fine.hidden = i !== LAST;
+    $("#safe").hidden = i !== LAST;
     $(".form__title", form).hidden = i > LAST;
     side.classList.toggle("is-summary", i >= LAST);
     $(".side__offer", side).hidden = i >= LAST;

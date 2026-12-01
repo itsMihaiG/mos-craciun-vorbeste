@@ -63,7 +63,7 @@ window.CONFIG = {
   extra: [
     { id: "mp3", icon: "🎙️", nume: "Păstrează convorbirea (MP3)", scurt: "înregistrarea convorbirii", desc: "Peste ani o să vrei să-i auzi din nou vocea de acum. Vine pe e-mail imediat după apel.", pret: 9.99, doarApel: true },
     { id: "scrisoare", icon: "💌", nume: "Scrisoarea Moșului", scurt: "scrisoarea Moșului", desc: "O scrisoare pe numele lui, cu laudele lui, de printat și pus sub brad.", pret: 9.99, doarCopil: true },
-    { id: "copil2", icon: "👫", nume: "Încă un copil", desc: "Moșul le vorbește amândurora, pe nume, în același apel.", pret: 14.99, cereNume: true },
+    { id: "copil2", icon: "👫", nume: "Încă un copil", desc: "Moșul le vorbește amândurora, pe nume.", pret: 14.99, cereNume: true },
   ],
 
   // Unde ajunge comanda. Cât timp e gol, site-ul rulează în mod de test:
