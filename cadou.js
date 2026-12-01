@@ -171,7 +171,7 @@ max-width:calc(100% - 32px);text-align:center;transition:opacity .4s}
 <p><b>Bravo! Ai câștigat ${PCT}% reducere.</b><br>Scrie-ți e-mailul și se aplică pe loc.</p>
 <form novalidate><input type="email" name="email" autocomplete="email" inputmode="email" placeholder="adresa ta de e-mail" required>
 <div class="rz__err"></div><button type="submit" class="rz__b">Aplică reducerea de ${PCT}% 🎁</button></form>
-<p class="rz__n">🔒 Îți trimitem doar reducerea. Fără reclame.</p></div>
+</div>
 <div class="rz__3" hidden><p><b>Gata! Reducerea de ${PCT}% e a ta.</b><br>E deja scăzută din prețuri. Ți-am trimis-o și pe e-mail, ca s-o ai și mai târziu.</p>
 <button type="button" class="rz__b rz__go">Alege surpriza ${T.emoji}</button></div></div>`;
     document.body.appendChild(wrap);
