@@ -682,6 +682,7 @@
       pentru: adult() ? "adult" : "copil",
       total: total(),
       ck: window.mosConsent && window.mosConsent() ? "da" : "nu", // pagina de după plată pornește pixelul doar cu acord
+      ...(window.mosFb ? window.mosFb() : {}), // cookie-urile Meta (_fbp/_fbc) pentru API Conversii de pe server
       text: script(),
       sarbatoare: T.id,
       reducere: (window.mosCadou && window.mosCadou.tok) || "",
@@ -732,7 +733,7 @@
       if (!r.ok) throw new Error(r.status);
       const res = await r.json().catch(() => ({}));
       try { sessionStorage.setItem("comanda", JSON.stringify(o)); } catch {}
-      if (res.checkoutUrl) window.mosTrack?.("InitiateCheckout", { value: o.total, currency: "RON", content_ids: [o.produs], content_type: "product", content_category: T.id });
+      if (res.checkoutUrl) window.mosTrack?.("InitiateCheckout", { value: o.total, currency: "RON", content_ids: [o.produs], content_type: "product", content_category: T.id }, res.eventId);
       if (res.checkoutUrl) setTimeout(() => { location.href = res.checkoutUrl; }, window.mosConsent?.() ? 300 : 0); // pagina de plată Stripe (pauză scurtă ca pixelul să apuce să trimită)
       else if (res.test) {
         done(o, false);

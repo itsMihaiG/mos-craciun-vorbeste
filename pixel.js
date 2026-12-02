@@ -23,7 +23,26 @@
   }
 
   // Folosit din app.js: mosTrack("InitiateCheckout", {...}). Nu face nimic dacă vizitatorul a oprit pixelul.
-  window.mosTrack = (ev, params) => { if (loaded && window.fbq) fbq("track", ev, params || {}); };
+  // eventID = același id pe care îl trimite și serverul (API Conversii), ca Meta să numere evenimentul o singură dată.
+  window.mosTrack = (ev, params, eventID) => { if (loaded && window.fbq) fbq("track", ev, params || {}, eventID ? { eventID } : undefined); };
+
+  // fbclid din linkul reclamei: îl ținem 7 zile, ca serverul să lege plata de clic chiar dacă cookie-ul _fbc lipsește.
+  try {
+    const id = new URLSearchParams(location.search).get("fbclid");
+    if (id) localStorage.setItem("mc_fbc", `fb.1.${Date.now()}.${id}`);
+  } catch {}
+  window.mosFb = () => {
+    if (get() === "nu") return {};
+    const c = (n) => (document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)")) || [])[1] || "";
+    let fbc = c("_fbc");
+    if (!fbc) {
+      try {
+        const v = localStorage.getItem("mc_fbc") || "";
+        if (v && Date.now() - Number(v.split(".")[2]) < 7 * 864e5) fbc = v;
+      } catch {}
+    }
+    return { fbp: c("_fbp"), fbc };
+  };
   window.mosConsent = () => get() !== "nu";
 
   const css = `.ck{position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;max-width:560px;margin:0 auto;background:#fff;color:#2e2e2e;
