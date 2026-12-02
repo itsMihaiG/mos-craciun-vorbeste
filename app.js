@@ -35,6 +35,13 @@
   // Reducerea de pe cardul răzuit (cadou.js): aceeași rotunjire ca pe server, pe fiecare rând
   const red = () => (window.mosCadou && window.mosCadou.pct) || 0;
   const cuRed = (lei) => Math.round(lei * (100 - red())) / 100;
+  // Comanda pregătită la telefon (pagina de sunat): ?oferta=pachet~opt1.opt2~bani~semnătură. Serverul verifică semnătura.
+  const oferta = (() => {
+    let t = new URLSearchParams(location.search).get("oferta") || "";
+    try { if (/~/.test(t)) sessionStorage.setItem("mc_oferta", t); else t = sessionStorage.getItem("mc_oferta") || ""; } catch {}
+    const m = t.match(/^([a-z]+)~([a-z0-9.]*)~(\d{3,6})~[0-9a-f]{12}$/);
+    return m ? { tok: t, p: m[1], x: m[2] ? m[2].split(".") : [], pret: +m[3] / 100 } : null;
+  })();
   const redTag = () => (red() ? `<em class="redtag">−${red()}% aplicat</em>` : "");
   const pretMin = () => cuRed(Math.min(...P.map((x) => x.pret)));
   // Reducerea afișată („doar azi”): prețul vechi tăiat + procentul. Pachetele cu roșu, cele simple cu verde.
@@ -356,6 +363,10 @@
     extrasBox.append(l);
   });
   const extraVizibil = (x) => !ales().inclus.includes(x.id) && (!x.doarApel || ales().apel);
+  if (oferta && prod(oferta.p)) {
+    produsId = oferta.p;
+    oferta.x.forEach((id) => { const i = $(`input[name=extra][value="${id}"]`, extrasBox); if (i) i.checked = true; });
+  }
 
 
   const picked = (group) => $$(`[data-chips="${group}"] input:checked`, form);
@@ -364,7 +375,10 @@
   const extraPlatite = () => C.extra.filter((x) => extraVizibil(x) && $(`input[name=extra][value="${x.id}"]`, form)?.checked);
   // Tot ce primește (pentru server și e-mailuri): incluse + plătite
   const chosenExtras = () => [...C.extra.filter((x) => ales().inclus.includes(x.id)), ...extraPlatite()];
-  const total = () => Math.round([ales().pret, ...extraPlatite().map((x) => x.pret)].reduce((s, p) => s + cuRed(p) * 100, 0)) / 100;
+  // Prețul stabilit la telefon se ține doar cât pachetul și opțiunile sunt cele pregătite
+  const ofertaOk = () => !!oferta && produsId === oferta.p &&
+    extraPlatite().map((x) => x.id).sort().join() === oferta.x.filter((id) => C.extra.some((x) => x.id === id)).sort().join();
+  const total = () => ofertaOk() ? oferta.pret : Math.round([ales().pret, ...extraPlatite().map((x) => x.pret)].reduce((s, p) => s + cuRed(p) * 100, 0)) / 100;
   const isGirl = () => val("sex") === "fata";
   const doi = () => chosenExtras().some((x) => x.cereNume);
   const ageText = (a) => (a === 1 ? "1 an" : a + " ani");
@@ -452,7 +466,8 @@
     if (p.diploma) rows.push(["📜", "Diploma de copil cuminte", "o printezi din e-mail", "inclusă"]);
     if (p.apel) rows.push(["📞", "Apelul", "pornește când apeși linkul din e-mail", ""]);
     if (p.video) rows.push(["✉️", "Videoclipul", "pe e-mail, în cel mult 24 de ore", ""]);
-    if (red()) rows.push(["🎁", `Cadoul de la ${T.mos}`, "reducerea de pe cardul răzuit", `−${red()}%`]);
+    if (ofertaOk()) rows.push(["🎁", "Prețul pregătit pentru tine", "stabilit la telefon", fmt(oferta.pret) + " RON"]);
+    else if (red()) rows.push(["🎁", `Cadoul de la ${T.mos}`, "reducerea de pe cardul răzuit", `−${red()}%`]);
     $("#sumRows").innerHTML = rows
       .map(([e, t, s, p]) => `<li><span>${e}</span><div><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ""}</div>${p ? `<em>${p}</em>` : ""}</li>`)
       .join("");
@@ -540,6 +555,7 @@
 
   function render() {
     $("#total").textContent = fmt(total());
+    $("#sidePret").textContent = fmt(ofertaOk() ? oferta.pret : ales().pret);
     drawKnows();
     if (cur === LAST) nextBtn.textContent = pay();
     $("#copil2Fld").hidden = !doi();
@@ -669,6 +685,7 @@
       text: script(),
       sarbatoare: T.id,
       reducere: (window.mosCadou && window.mosCadou.tok) || "",
+      oferta: ofertaOk() ? oferta.tok : "",
       data: new Date().toISOString(),
     };
   }
