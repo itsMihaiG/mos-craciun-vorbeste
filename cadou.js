@@ -19,14 +19,16 @@
     get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } },
     set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} },
   };
-  const valid = (t) => /^MOS[0-9A-F]{6}\.[0-9a-f]{12}$/.test(t || "");
+  const valid = (t) => /^MO[ST][0-9A-F]{6}\.[0-9a-f]{12}$/.test(t || "");
+  const SUNA_PCT = 20; // codurile „MOT…” vin din linkurile trimise din pagina de sunat (server: SUNA_REDUCERE)
+  const pctDe = (tok) => (/^MOT/.test(tok || "") ? SUNA_PCT : PCT);
 
   function aplica(tok, email, anunta) {
-    window.mosCadou = { tok, pct: PCT };
+    window.mosCadou = { tok, pct: pctDe(tok) };
     ls.set("mc_cadou", tok);
     if (email) ls.set("mc_cadou_email", email);
     window.dispatchEvent(new CustomEvent("mos:cadou", { detail: { email: email || ls.get("mc_cadou_email") || "" } }));
-    if (anunta) toast(`🎁 Reducerea de ${PCT}% de la ${T.mos} e aplicată`);
+    if (anunta) setTimeout(() => toast(`🎁 Reducerea de ${pctDe(tok)}% de la ${T.mos} e aplicată`)); // după ce e gata css-ul de mai jos
   }
 
   // Link din e-mail (?cadou=…) sau cod primit mai demult pe acest dispozitiv
