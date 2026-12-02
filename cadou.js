@@ -6,7 +6,7 @@
   const T = Object.assign({ mos: "Moș Crăciun", id: "craciun", emoji: "🎄" }, window.TEMA || {});
   const API = (C.orderEndpoint || "").replace(/\/api\/order$/, "/api/cadou");
   const NIC = T.id === "nicolae";
-  const PCT = 10;
+  const PCT = 20; // din 2.12.2026: reducerea o au toți clienții, cardul nu mai apare
   const DUPA = 30; // secunde pe pagină, fără să fi atins formularul (prima vizită)
   const REVENIRE = 10; // secunde, când revine cineva care n-a comandat
   const PAUZA = 2 * 86400e3; // după „X”, nu-l mai arătăm 2 zile
@@ -33,6 +33,10 @@
   const q = new URLSearchParams(location.search).get("cadou");
   if (valid(q)) aplica(q, "", true);
   else if (valid(ls.get("mc_cadou"))) aplica(ls.get("mc_cadou"), "", false);
+  else { // reducere pentru toți: serverul o aplică oricum; evenimentul reface prețurile afișate
+    window.mosCadou = { tok: "", pct: PCT };
+    window.dispatchEvent(new CustomEvent("mos:cadou", { detail: { email: "" } }));
+  }
 
   const vizite = +(ls.get("mc_vizite") || 0) + (ss.get("mc_numarat") ? 0 : 1);
   if (!ss.get("mc_numarat")) { ls.set("mc_vizite", String(vizite)); ss.set("mc_numarat", "1"); }

@@ -452,7 +452,7 @@
     if (p.diploma) rows.push(["📜", "Diploma de copil cuminte", "o printezi din e-mail", "inclusă"]);
     if (p.apel) rows.push(["📞", "Apelul", "pornește când apeși linkul din e-mail", ""]);
     if (p.video) rows.push(["✉️", "Videoclipul", "pe e-mail, în cel mult 24 de ore", ""]);
-    if (red()) rows.push(["🎁", `Cadoul de la ${T.mos}`, "reducerea de pe cardul răzuit", `−${red()}%`]);
+    if (red()) rows.push(["🎁", `Cadoul de la ${T.mos}`, "reducere pentru toți clienții", `−${red()}%`]);
     $("#sumRows").innerHTML = rows
       .map(([e, t, s, p]) => `<li><span>${e}</span><div><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ""}</div>${p ? `<em>${p}</em>` : ""}</li>`)
       .join("");
