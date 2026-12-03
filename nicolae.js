@@ -41,7 +41,7 @@ window.TEMA = {
   const apel = C.produse.find((p) => p.id === "apel");
   C.extra.unshift({ id: "craciun", icon: "🎄", nume: "Și Moș Crăciun să sune", scurt: "apelul de la Moș Crăciun",
     desc: "Al doilea apel, de Crăciun, la preț mic. Îl pornești când vrei, până pe 24 decembrie.",
-    pret: 24.98, doarApel: true });
+    pret: 14.99, doarApel: true });
   const scr = C.extra.find((x) => x.id === "scrisoare");
   if (scr) scr.desc = "O scrisoare pe numele lui, cu laudele lui, de printat și pus în ghetuțe.";
 })();

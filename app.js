@@ -47,7 +47,7 @@
   const pretMin = () => cuRed(Math.min(...P.map((x) => x.pret)));
   // Reducerea afișată („doar azi”): prețul vechi tăiat + procentul. Pachetele cu roșu, cele simple cu verde.
   const off = (p) => (p && p.vechi > p.pret ? Math.round((1 - p.pret / p.vechi) * 100) : 0);
-  const offCls = (p) => (p.inclus.length || (p.apel && p.video) ? "off--hot" : "off--ok");
+  const offCls = () => "off--hot"; // din 04.12: toate reducerile cu roșu, badge rotund care pulsează
   const ieftin = () => P.reduce((a, x) => (x.pret < a.pret ? x : a), P[0]);
   const maxOff = () => Math.max(0, ...P.map(off));
   const punePretMin = () => {

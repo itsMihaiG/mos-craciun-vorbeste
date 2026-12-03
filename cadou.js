@@ -6,12 +6,12 @@
   const T = Object.assign({ mos: "Moș Crăciun", id: "craciun", emoji: "🎄" }, window.TEMA || {});
   const API = (C.orderEndpoint || "").replace(/\/api\/order$/, "/api/cadou");
   const NIC = T.id === "nicolae";
-  // Din 03.12 seara: prețurile site-ului sunt cele de listă (apelul 83,32), iar cardul dă −40% real (cod „MOR”, apelul 49,99).
-  // Codurile date înainte își păstrează prețul promis: „MOC” = −64% (apelul 29,99), „MOS” = −68% (~26,99). La fel pe server.
+  // Din 04.12: cardul arată −40%, care e deja în prețurile site-ului (apelul 49,99 în loc de 83,32); codul „MOR” nu scade nimic în plus.
+  // Codurile vechi își păstrează prețul promis: „MOC” = −40% (apelul 29,99), „MOS” = −46% (~26,99). La fel pe server.
   const PCT = 40;
   const DUPA = 1; // secunde: apare imediat ce intri (prima vizită)
   const REVENIRE = 1; // secunde, când revine cineva care n-a comandat
-  const PAUZA = 30 * 60e3; // după „X”, nu-l mai arătăm 30 de minute (fără card, prețurile sunt cele de listă)
+  const PAUZA = 2 * 86400e3; // după „X”, nu-l mai arătăm 2 zile
 
   const ls = {
     get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
@@ -21,12 +21,12 @@
     get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } },
     set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} },
   };
-  const SUNA_PCT = 40; // codurile „MOT…” vin din linkurile trimise din pagina de sunat (server: SUNA_REDUCERE)
+  const SUNA_PCT = 20; // codurile „MOT…” vin din linkurile trimise din pagina de sunat (server: SUNA_REDUCERE)
   const OFERTA_PCT = 50; // „MOU…”: ultimul e-mail după card (server: OFERTA_REDUCERE); expiră la ziua din cod
   const ziRo = () => Math.floor(Date.parse(new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Bucharest" })) / 864e5);
   const valid = (t) => /^MO[STUCR][0-9A-F]{6}\.[0-9a-f]{12}$/.test(t || "") && (!/^MOU/.test(t) || parseInt(t.slice(3, 7), 16) >= ziRo());
-  const pctDe = (tok) => (/^MOR/.test(tok || "") ? PCT : /^MOC/.test(tok || "") ? 64 : /^MOS/.test(tok || "") ? 68 : /^MOU/.test(tok || "") ? OFERTA_PCT : /^MOT/.test(tok || "") ? SUNA_PCT : 0);
-  const afisat = pctDe;
+  const pctDe = (tok) => (/^MOR/.test(tok || "") ? 0 : /^MOC/.test(tok || "") ? 40 : /^MOS/.test(tok || "") ? 46 : /^MOU/.test(tok || "") ? OFERTA_PCT : /^MOT/.test(tok || "") ? SUNA_PCT : 0);
+  const afisat = (tok) => (/^MOR/.test(tok || "") ? PCT : pctDe(tok)); // la „MOR”: reducerea din prețurile site-ului
 
   function aplica(tok, email, anunta) {
     window.mosCadou = { tok, pct: pctDe(tok) };
