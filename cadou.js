@@ -6,9 +6,11 @@
   const T = Object.assign({ mos: "Moș Crăciun", id: "craciun", emoji: "🎄" }, window.TEMA || {});
   const API = (C.orderEndpoint || "").replace(/\/api\/order$/, "/api/cadou");
   const NIC = T.id === "nicolae";
-  const PCT = 10;
-  const DUPA = 30; // secunde pe pagină, fără să fi atins formularul (prima vizită)
-  const REVENIRE = 10; // secunde, când revine cineva care n-a comandat
+  // Cardul arată reducerea care e deja în prețurile de pe site (apelul 29,99 în loc de 50 = −40%); codul nou („MOC”)
+  // nu mai scade nimic în plus. Codurile „MOS” date înainte de 03.12 își păstrează −10% în plus.
+  const PCT = 40;
+  const DUPA = 2; // secunde: apare imediat ce intri (prima vizită)
+  const REVENIRE = 2; // secunde, când revine cineva care n-a comandat
   const PAUZA = 2 * 86400e3; // după „X”, nu-l mai arătăm 2 zile
 
   const ls = {
@@ -19,22 +21,28 @@
     get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } },
     set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} },
   };
-  const valid = (t) => /^MO[ST][0-9A-F]{6}\.[0-9a-f]{12}$/.test(t || "");
   const SUNA_PCT = 20; // codurile „MOT…” vin din linkurile trimise din pagina de sunat (server: SUNA_REDUCERE)
-  const pctDe = (tok) => (/^MOT/.test(tok || "") ? SUNA_PCT : PCT);
+  const OFERTA_PCT = 50; // „MOU…”: ultimul e-mail după card (server: OFERTA_REDUCERE); expiră la ziua din cod
+  const ziRo = () => Math.floor(Date.parse(new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Bucharest" })) / 864e5);
+  const valid = (t) => /^MO[STUC][0-9A-F]{6}\.[0-9a-f]{12}$/.test(t || "") && (!/^MOU/.test(t) || parseInt(t.slice(3, 7), 16) >= ziRo());
+  const pctDe = (tok) => (/^MOC/.test(tok || "") ? 0 : /^MOU/.test(tok || "") ? OFERTA_PCT : /^MOT/.test(tok || "") ? SUNA_PCT : 10);
+  const afisat = (tok) => (/^MOC/.test(tok || "") ? PCT : pctDe(tok)); // ce scriem: la „MOC”, reducerea din prețurile site-ului
 
   function aplica(tok, email, anunta) {
     window.mosCadou = { tok, pct: pctDe(tok) };
+    const vechi = ls.get("mc_cadou");
+    if (/^MOU/.test(tok) && valid(vechi) && !/^MOU/.test(vechi)) ls.set("mc_cadou_baza", vechi); // după −50%, revine la cel vechi
     ls.set("mc_cadou", tok);
     if (email) ls.set("mc_cadou_email", email);
     window.dispatchEvent(new CustomEvent("mos:cadou", { detail: { email: email || ls.get("mc_cadou_email") || "" } }));
-    if (anunta) setTimeout(() => toast(`🎁 Reducerea de ${pctDe(tok)}% de la ${T.mos} e aplicată`)); // după ce e gata css-ul de mai jos
+    if (anunta) setTimeout(() => toast(`🎁 Reducerea de ${afisat(tok)}% de la ${T.mos} e aplicată`)); // după ce e gata css-ul de mai jos
   }
 
   // Link din e-mail (?cadou=…) sau cod primit mai demult pe acest dispozitiv
   const q = new URLSearchParams(location.search).get("cadou");
   if (valid(q)) aplica(q, "", true);
   else if (valid(ls.get("mc_cadou"))) aplica(ls.get("mc_cadou"), "", false);
+  else if (valid(ls.get("mc_cadou_baza"))) aplica(ls.get("mc_cadou_baza"), "", false);
 
   const vizite = +(ls.get("mc_vizite") || 0) + (ss.get("mc_numarat") ? 0 : 1);
   if (!ss.get("mc_numarat")) { ls.set("mc_vizite", String(vizite)); ss.set("mc_numarat", "1"); }
