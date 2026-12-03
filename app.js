@@ -529,7 +529,7 @@
     $(".knows__rules").hidden = !p.apel;
     $$(".bump", form).forEach((l) => (l.hidden = !extraVizibil(C.extra.find((x) => x.id === l.dataset.x))));
     prog[3].textContent = p.apel ? "Contact" : "Livrare";
-    $("#emailSub").textContent = p.apel ? "Îți trimitem doar linkul apelului" + (p.video ? " și videoclipul" : "") + ". Verifică să fie corect!" : "Îți trimitem doar videoclipul.";
+    $("#emailSub").textContent = p.apel ? "Îți trimitem linkul apelului" + (p.video ? " și videoclipul" : "") + " pe mail." : "Îți trimitem videoclipul pe mail.";
     const termeni = ' și cu <a href="termeni.html" target="_blank">termenii și condițiile</a>.';
     $("#acordTxt").innerHTML = (a
       ? `Sunt de acord ca datele de mai sus să fie folosite pentru ${p.apel ? "apel" : "videoclip"}`
