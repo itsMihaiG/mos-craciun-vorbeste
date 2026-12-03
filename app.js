@@ -341,7 +341,9 @@
   const ales = () => prod(produsId);
   const adult = () => val("pentru") === "adult";
   const pickBox = $("#pickProd");
-  pickBox.innerHTML = P.map((p) => `<button type="button" role="radio" data-p="${p.id}"><b>${esc(p.nume)}</b><span>${off(p) ? `<s>${fmt(p.vechi)}</s> ` : ""}${fmt(p.pret)} lei</span>${off(p) ? `<i class="${offCls(p)}">−${off(p)}%</i>` : ""}</button>`).join("");
+  // Pachetele din formular: cu reducerea de pe card / din link aplicată, ca pe cardurile de sus
+  const punePick = () => (pickBox.innerHTML = P.map((p) => `<button type="button" role="radio" data-p="${p.id}"><b>${esc(p.nume)}</b><span>${red() ? `<s>${fmt(p.pret)}</s> ` : off(p) ? `<s>${fmt(p.vechi)}</s> ` : ""}${fmt(cuRed(p.pret))} lei</span>${red() ? `<i class="off--hot">−${red()}%</i>` : off(p) ? `<i class="${offCls(p)}">−${off(p)}%</i>` : ""}</button>`).join(""));
+  punePick();
   const setProdus = (id) => {
     if (!prod(id)) return;
     produsId = id;
@@ -354,12 +356,13 @@
 
   // Opțiunile suplimentare, ca niște carduri (cele incluse în produs nu mai apar)
   const extrasBox = $("#extras");
+  const bumpPret = (x) => `${red() ? `<s>${fmt(x.pret)}</s> ` : ""}+${fmt(cuRed(x.pret))} RON`;
   C.extra.forEach((x) => {
     const l = document.createElement("label");
     l.className = "bump";
     l.dataset.x = x.id;
     l.innerHTML = `<input type="checkbox" name="extra" value="${x.id}"><span class="bump__ico">${x.icon || "🎁"}</span>
-      <span class="bump__t"><b>${esc(x.nume)}</b>${x.desc ? `<small>${esc(x.desc)}</small>` : ""}</span><span class="bump__p">+${fmt(x.pret)} RON</span>`;
+      <span class="bump__t"><b>${esc(x.nume)}</b>${x.desc ? `<small>${esc(x.desc)}</small>` : ""}</span><span class="bump__p">${bumpPret(x)}</span>`;
     extrasBox.append(l);
   });
   const extraVizibil = (x) => !ales().inclus.includes(x.id) && (!x.doarApel || ales().apel);
@@ -535,7 +538,7 @@
       ? `Sunt de acord ca datele de mai sus să fie folosite pentru ${p.apel ? "apel" : "videoclip"}`
       : `Sunt părintele sau tutorele copilului și sunt de acord ca datele de mai sus să fie folosite pentru ${p.apel ? "apel" : "videoclip"}`) + termeni;
     $("#sideProd").textContent = p.nume;
-    $("#sidePret").textContent = fmt(p.pret);
+    $("#sidePret").textContent = fmt(cuRed(p.pret));
     const old = $("#oldPrice");
     old.hidden = !off(p);
     if (off(p)) old.innerHTML = `<s>${fmt(p.vechi)} RON</s> <em class="${offCls(p)}">−${off(p)}% doar azi</em>`;
@@ -555,7 +558,7 @@
 
   function render() {
     $("#total").textContent = fmt(total());
-    $("#sidePret").textContent = fmt(ofertaOk() ? oferta.pret : ales().pret);
+    $("#sidePret").textContent = fmt(ofertaOk() ? oferta.pret : cuRed(ales().pret));
     drawKnows();
     if (cur === LAST) nextBtn.textContent = pay();
     $("#copil2Fld").hidden = !doi();
@@ -586,7 +589,13 @@
     if (!okEmail && !okTel) return;
     const o = { v: vid, email: okEmail ? email : "", telefon: okTel ? telefon : "", copil: cap(val("nume")),
       produs: ales()?.id || "", pentru: adult() ? "adult" : "copil", total: total(), pas: String(cur),
-      sarbatoare: T.id, pagina: location.pathname, ...(extra || {}) };
+      sarbatoare: T.id, pagina: location.pathname,
+      // ce a completat deja: linkul de plată din WhatsApp face comanda din ele, fără să mai completeze o dată
+      sex: val("sex"), varsta: +val("varsta") || "", vocativ: val("vocativ"),
+      laude: [...picked("laude").map(spus), val("laudaAlta")].filter(Boolean).join("; "),
+      exersat: [val("sfatAlt"), ...picked("sfat").map(spus)].filter(Boolean).join("; "),
+      cadou: val("cadou"), extra: chosenExtras().map((x) => x.id), copil2: doi() ? cap(val("nume2")) : "",
+      ...(extra || {}) };
     const key = JSON.stringify(o);
     if (key === leadTrimis) return;
     leadTrimis = key;
@@ -598,7 +607,12 @@
     if (e.detail?.email && !val("email")) f("email").value = e.detail.email;
     puneProduse();
     punePretMin();
-    render();
+    punePick();
+    $$(".bump", extrasBox).forEach((l) => {
+      const x = C.extra.find((e) => e.id === l.dataset.x);
+      if (x) $(".bump__p", l).innerHTML = bumpPret(x);
+    });
+    setProdus(produsId);
     updSticky();
   });
   form.addEventListener("pointerdown", () => pas(0), { once: true });
