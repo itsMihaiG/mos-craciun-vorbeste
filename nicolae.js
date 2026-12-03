@@ -33,12 +33,15 @@ window.TEMA = {
   });
   // Videoclipul se face de mână în cel mult 24 de ore: comandat din 5 decembrie nu mai ajunge la timp
   const azi = new Date();
-  if (azi.getMonth() === 11 && azi.getDate() >= 5) C.produse.forEach((p) => { if (p.video) p.ascuns = true; });
+  if (azi.getMonth() === 11 && azi.getDate() >= 5) {
+    C.produse.forEach((p) => { if (p.video) p.ascuns = true; });
+    C.extra = C.extra.filter((x) => !x.video);
+  }
   // Doar aici: și apelul de la Moș Crăciun, la jumătate de preț (la fel ca în server/app.py, EXTRA „craciun”)
   const apel = C.produse.find((p) => p.id === "apel");
   C.extra.unshift({ id: "craciun", icon: "🎄", nume: "Și Moș Crăciun să sune", scurt: "apelul de la Moș Crăciun",
-    desc: `Al doilea apel, de Crăciun, la jumătate de preț${apel ? ` (în loc de ${String(apel.pret).replace(".", ",")} lei)` : ""}. Îl pornești când vrei, până pe 24 decembrie.`,
-    pret: 14.99, doarApel: true });
+    desc: "Al doilea apel, de Crăciun, la preț mic. Îl pornești când vrei, până pe 24 decembrie.",
+    pret: 24.98, doarApel: true });
   const scr = C.extra.find((x) => x.id === "scrisoare");
   if (scr) scr.desc = "O scrisoare pe numele lui, cu laudele lui, de printat și pus în ghetuțe.";
 })();

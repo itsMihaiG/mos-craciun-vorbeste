@@ -30,8 +30,9 @@
   // Produse și prețuri
   const P = (C.produse || []).filter((p) => !p.ascuns); // nicolae.js ascunde videoclipul când nu mai ajunge la timp
   const prod = (id) => P.find((x) => x.id === id);
+  const pretProd = (id) => (C.produse.find((x) => x.id === id) || {}).pret || 0; // și pentru cele ascunse (videoclipul)
   const pretOpt = (id) => C.extra.find((x) => x.id === id)?.pret || 0;
-  const separat = (p) => Math.round(((p.apel ? prod("apel").pret : 0) + (p.video ? prod("video").pret : 0)) * 100 + p.inclus.reduce((s, id) => s + pretOpt(id) * 100, 0)) / 100;
+  const separat = (p) => Math.round(((p.apel ? pretProd("apel") : 0) + (p.video ? pretProd("video") : 0)) * 100 + p.inclus.reduce((s, id) => s + pretOpt(id) * 100, 0)) / 100;
   // Reducerea de pe cardul răzuit (cadou.js): aceeași rotunjire ca pe server, pe fiecare rând
   const red = () => (window.mosCadou && window.mosCadou.pct) || 0;
   const cuRed = (lei) => Math.round(lei * (100 - red())) / 100;
@@ -52,10 +53,11 @@
   const punePretMin = () => {
     $$("[data-pretmin]").forEach((e) => (e.textContent = fmt(pretMin())));
     const m = ieftin();
-    if (off(m)) $$("[data-oferta]").forEach((e) => (e.innerHTML = `<s>${fmt(m.vechi)} RON</s> <em class="${offCls(m)}">−${off(m)}% doar azi</em>`));
+    if (red()) $$("[data-oferta]").forEach((e) => (e.innerHTML = `<s>${fmt(m.pret)} RON</s> ${redTag()}`));
+    else if (off(m)) $$("[data-oferta]").forEach((e) => (e.innerHTML = `<s>${fmt(m.vechi)} RON</s> <em class="${offCls(m)}">−${off(m)}% doar azi</em>`));
+    $$("[data-pret-apel]").forEach((e) => (e.textContent = fmt(cuRed(prod("apel")?.pret || 0))));
   };
   punePretMin();
-  $$("[data-pret-apel]").forEach((e) => (e.textContent = fmt(prod("apel")?.pret || 0)));
   $$("[data-garantie]").forEach((e) => (C.garantie ? (e.querySelector("span") || e).textContent = C.garantie : (e.hidden = true)));
 
   // Sărbătoarea paginii: implicit Crăciunul; nicolae.html pune window.TEMA (Moș Nicolae, 6 decembrie)
@@ -337,7 +339,7 @@
   const val = (n) => (f(n)?.value || "").trim();
 
   // Produsul ales (butoanele de sus din formular) și pentru cine e surpriza
-  let produsId = (prod("apel") || P[0]).id; // apelul de 29,99 e preselectat: prețul din reclamă = prețul de la plată
+  let produsId = (prod("apel") || P[0]).id; // apelul e preselectat: prețul din reclamă = prețul de la plată
   const ales = () => prod(produsId);
   const adult = () => val("pentru") === "adult";
   const pickBox = $("#pickProd");
@@ -365,7 +367,7 @@
       <span class="bump__t"><b>${esc(x.nume)}</b>${x.desc ? `<small>${esc(x.desc)}</small>` : ""}</span><span class="bump__p">${bumpPret(x)}</span>`;
     extrasBox.append(l);
   });
-  const extraVizibil = (x) => !ales().inclus.includes(x.id) && (!x.doarApel || ales().apel);
+  const extraVizibil = (x) => !ales().inclus.includes(x.id) && (!x.doarApel || ales().apel) && !(x.video && ales().video);
   if (oferta && prod(oferta.p)) {
     produsId = oferta.p;
     oferta.x.forEach((id) => { const i = $(`input[name=extra][value="${id}"]`, extrasBox); if (i) i.checked = true; });
@@ -486,11 +488,11 @@
     box.hidden = true;
     if (!n || cur !== LAST) return;
     const platite = extraPlatite();
-    const dupa = n.pret + platite.filter((x) => !n.inclus.includes(x.id)).reduce((t, x) => t + x.pret, 0);
+    const dupa = n.pret + platite.filter((x) => !n.inclus.includes(x.id) && !(x.video && n.video)).reduce((t, x) => t + x.pret, 0);
     const dif = Math.round((dupa - total()) * 100) / 100;
     const plus = [];
-    if (n.apel && !p.apel) plus.push(["apelul Moșului", prod("apel").pret]);
-    if (n.video && !p.video) plus.push(["videoclipul", prod("video").pret]);
+    if (n.apel && !p.apel) plus.push(["apelul Moșului", pretProd("apel")]);
+    if (n.video && !p.video && !platite.some((x) => x.video)) plus.push(["videoclipul", pretProd("video")]);
     n.inclus.forEach((id) => {
       const x = C.extra.find((e) => e.id === id);
       if (x && !p.inclus.includes(id) && !platite.includes(x)) plus.push([x.scurt || x.nume, x.pret]);
