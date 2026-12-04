@@ -18,6 +18,7 @@
     if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); }
   }
 
+  const MAX_NUME = 2;
   const form = $("#salutForm"), input = $("#salutNume"), err = $("#salutErr");
   const box = $("#lista"), cauta = $("#listaCauta"), gasit = $("#listaGasit");
   const play = $("#listaPlay"), citat = $("#listaCitat");
@@ -48,13 +49,25 @@
     if (!NUME_RE.test(n)) { err.hidden = false; input.focus(); return; }
     err.hidden = true;
     input.value = n;
+    // Cel mult 2 nume pe vizitator (creditele vocii sunt aceleași cu ale apelurilor). Același nume se poate reasculta.
+    let auzite = [];
+    try { auzite = JSON.parse(localStorage.getItem("mc_salut") || "[]"); } catch {}
+    if (!auzite.includes(n) && auzite.length >= MAX_NUME) {
+      $("#salutGata").innerHTML = `🎅 Ai ascultat deja ${MAX_NUME} salutări. Restul i le spune Moșul lui <b>${n.replace(/[<>&"]/g, "")}</b>, la telefon.`;
+      $("#salutGata").hidden = false;
+      $("#salutGo").hidden = false;
+      window.mosPuneNume?.(n);
+      ghicesteSex(n);
+      return;
+    }
+    if (!auzite.includes(n)) { auzite.push(n); try { localStorage.setItem("mc_salut", JSON.stringify(auzite)); } catch {} }
     try { sessionStorage.setItem("mc_nume", n); } catch {}
     window.mosPuneNume?.(n);
     ghicesteSex(n);
     window.mosTrack?.("ViewContent", { content_name: "salut", content_category: "demo" });
 
     // Sunetul pornește din apăsarea părintelui (altfel iPhone-ul nu-l lasă să cânte după animație)
-    const url = local ? "assets/apel-demo.mp3" : "/api/salut?v=2&n=" + encodeURIComponent(n);
+    const url = local ? "assets/apel-demo.mp3" : "/api/salut?v=3&n=" + encodeURIComponent(n);
     let ok = true;
     audio.onerror = () => { ok = false; };
     audio.src = url;
@@ -65,7 +78,7 @@
     box.classList.remove("is-gasit");
     cauta.hidden = false;
     gasit.hidden = true;
-    citat.textContent = `„${n}! Ho, ho, ho! Te-am găsit pe Lista mea.”`;
+    citat.textContent = `„Ho, ho, ho! ${n}! Da, e pe Lista mea, la copiii cuminți!”`;
     deschide();
     setTimeout(() => {
       box.classList.add("is-gasit");
@@ -80,6 +93,8 @@
   // Titlul secțiunii se schimbă cât scrie: „Ascultă ce îi spune Moșul lui Mihai”
   input.addEventListener("input", () => {
     err.hidden = true;
+    $("#salutGata").hidden = true;
+    $("#salutGo").hidden = true;
     const n = cap(input.value.replace(/\s+/g, " ").trim());
     $$(".prev__nume").forEach((e) => (e.textContent = NUME_RE.test(n) ? n : e.dataset.nume));
   });

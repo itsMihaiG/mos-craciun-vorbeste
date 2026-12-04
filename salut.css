@@ -142,3 +142,6 @@
   .prev .salut__go{justify-content:center}
   .prev .salut__chips{justify-content:center}
 }
+.salut__gata{margin-top:14px;padding:12px 16px;border-radius:14px;background:rgba(253,182,47,.14);border:1px solid rgba(253,182,47,.45);color:#fff3dc;font-size:15px;line-height:1.45}
+.salut__gata b{color:var(--gold)}
+.salut__comanda{margin-top:12px;white-space:normal;text-align:center}
