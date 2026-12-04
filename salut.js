@@ -4,7 +4,6 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const C = window.CONFIG || {};
-  const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const NUME_RE = /^[A-Za-zĂÂÎȘȚăâîșțŞŢşţÉéÖöÜü]{2,16}(?:[- ][A-Za-zĂÂÎȘȚăâîșțŞŢşţÉéÖöÜü]{2,16})?$/;
   const cap = (n) => n.split(/([- ])/).map((p) => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join("");
 
@@ -18,8 +17,8 @@
     if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); }
   }
 
-  const MAX_NUME = 2;
-  const form = $("#salutForm"), input = $("#salutNume"), err = $("#salutErr");
+  const PERMISE = ["Maria", "Andrei", "Sofia", "David"]; // saluturi gata făcute: assets/salut/<Nume>.mp3 (zero credite)
+  const form = $("#salutForm");
   const box = $("#lista"), cauta = $("#listaCauta"), gasit = $("#listaGasit");
   const play = $("#listaPlay"), citat = $("#listaCitat");
   const audio = new Audio();
@@ -44,30 +43,13 @@
   box.addEventListener("click", (e) => { if (e.target === box || e.target.closest(".lista__x, .lista__go")) inchide(); });
   box.addEventListener("close", () => audio.pause());
 
-  function salut(raw) {
-    const n = cap(raw.replace(/\s+/g, " ").trim());
-    if (!NUME_RE.test(n)) { err.hidden = false; input.focus(); return; }
-    err.hidden = true;
-    input.value = n;
-    // Cel mult 2 nume pe vizitator (creditele vocii sunt aceleași cu ale apelurilor). Același nume se poate reasculta.
-    let auzite = [];
-    try { auzite = JSON.parse(localStorage.getItem("mc_salut") || "[]"); } catch {}
-    if (!auzite.includes(n) && auzite.length >= MAX_NUME) {
-      $("#salutGata").innerHTML = `🎅 Ai ascultat deja ${MAX_NUME} salutări. Restul i le spune Moșul lui <b>${n.replace(/[<>&"]/g, "")}</b>, la telefon.`;
-      $("#salutGata").hidden = false;
-      $("#salutGo").hidden = false;
-      window.mosPuneNume?.(n);
-      ghicesteSex(n);
-      return;
-    }
-    if (!auzite.includes(n)) { auzite.push(n); try { localStorage.setItem("mc_salut", JSON.stringify(auzite)); } catch {} }
-    try { sessionStorage.setItem("mc_nume", n); } catch {}
-    window.mosPuneNume?.(n);
-    ghicesteSex(n);
+  function salut(n) {
+    if (!PERMISE.includes(n)) return;
+    $$(".prev__nume").forEach((e) => (e.textContent = n));
     window.mosTrack?.("ViewContent", { content_name: "salut", content_category: "demo" });
 
     // Sunetul pornește din apăsarea părintelui (altfel iPhone-ul nu-l lasă să cânte după animație)
-    const url = local ? "assets/apel-demo.mp3" : "/api/salut?v=5&n=" + encodeURIComponent(n);
+    const url = `assets/salut/${n}.mp3?v=1`;
     let ok = true;
     audio.onerror = () => { ok = false; };
     audio.src = url;
@@ -89,20 +71,7 @@
     }, 2600);
   }
 
-  form.addEventListener("submit", (e) => { e.preventDefault(); salut(input.value); });
-  // Titlul secțiunii se schimbă cât scrie: „Ascultă ce îi spune Moșul lui Mihai”
-  input.addEventListener("input", () => {
-    err.hidden = true;
-    $("#salutGata").hidden = true;
-    $("#salutGo").hidden = true;
-    const n = cap(input.value.replace(/\s+/g, " ").trim());
-    $$(".prev__nume").forEach((e) => (e.textContent = NUME_RE.test(n) ? n : e.dataset.nume));
-  });
+  form.addEventListener("submit", (e) => e.preventDefault());
   $$("[data-nume-demo]").forEach((b) => b.addEventListener("click", () => salut(b.dataset.numeDemo)));
 
-  // Numele rămâne la reîncărcarea paginii (în aceeași filă)
-  try {
-    const n = sessionStorage.getItem("mc_nume");
-    if (n && NUME_RE.test(n)) { input.value = n; window.mosPuneNume?.(n); ghicesteSex(n); }
-  } catch {}
 })();

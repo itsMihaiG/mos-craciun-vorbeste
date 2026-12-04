@@ -145,3 +145,8 @@
 .salut__gata{margin-top:14px;padding:12px 16px;border-radius:14px;background:rgba(253,182,47,.14);border:1px solid rgba(253,182,47,.45);color:#fff3dc;font-size:15px;line-height:1.45}
 .salut__gata b{color:var(--gold)}
 .salut__comanda{margin-top:12px;white-space:normal;text-align:center}
+/* Doar cele 4 nume (fără câmp liber): butoane mari, cu „play” */
+.salut__chips--mari{gap:10px;margin-top:14px}
+.salut__chips--mari button{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;font-size:16px}
+.salut__chips--mari svg{width:14px;height:14px;fill:currentColor;flex:none}
+.prev .salut__chips--mari button{background:rgba(255,255,255,.12)}

@@ -35,7 +35,7 @@
 })();
 </script>
 <link rel="stylesheet" href="styles.css?v=20">
-<link rel="stylesheet" href="salut.css?v=2">
+<link rel="stylesheet" href="salut.css?v=3">
 </head>
 <body>
 
@@ -248,21 +248,12 @@
       <form class="salut" id="salutForm" autocomplete="off" novalidate>
         <span class="prev__badge">🎧 Gratuit · ascultă înainte să comanzi</span>
         <h2 class="prev__h">Ascultă ce îi spune Moșul lui <span class="prev__nume" data-nume="copilul tău">copilul tău</span></h2>
-        <p class="salut__q">Ho, ho, ho! Pe cine să caut pe Listă?</p>
-        <div class="salut__row">
-          <input id="salutNume" type="text" maxlength="30" placeholder="Prenumele copilului, ex. Ana" aria-label="Prenumele copilului" enterkeyhint="go">
-          <button type="submit" class="salut__go">
-            <span class="salut__ico" aria-hidden="true"><svg><use href="#play"/></svg></span>
-            Ascultă-l pe Moș
-          </button>
-        </div>
-        <small class="salut__err" id="salutErr" hidden>Scrie prenumele copilului (doar litere).</small>
-        <p class="salut__chips">Sau apasă pe un nume:
-          <button type="button" data-nume-demo="Maria">Maria</button><button type="button" data-nume-demo="Andrei">Andrei</button><button type="button" data-nume-demo="Sofia">Sofia</button><button type="button" data-nume-demo="David">David</button>
+        <p class="salut__q">Ho, ho, ho! Apasă pe un nume și ascultă cum îl caută Moșul pe Listă:</p>
+        <p class="salut__chips salut__chips--mari">
+          <button type="button" data-nume-demo="Maria"><svg aria-hidden="true"><use href="#play"/></svg>Maria</button><button type="button" data-nume-demo="Andrei"><svg aria-hidden="true"><use href="#play"/></svg>Andrei</button><button type="button" data-nume-demo="Sofia"><svg aria-hidden="true"><use href="#play"/></svg>Sofia</button><button type="button" data-nume-demo="David"><svg aria-hidden="true"><use href="#play"/></svg>David</button>
         </p>
-        <p class="salut__free">Moșul îl caută pe Listă și îl salută pe nume, cu vocea de la telefon.</p>
-        <p class="salut__gata" id="salutGata" hidden></p>
-        <a class="btn salut__comanda" id="salutGo" href="#comanda" data-produs="apel" hidden><span>Vreau apelul pentru <span data-nume="copilul meu">copilul meu</span> · de la <span data-pretmin>49,99</span> lei</span></a>
+        <p class="salut__free">La telefon, Moșul îl strigă pe numele copilului tău, cu aceeași voce.</p>
+        <a class="btn salut__comanda" href="#comanda" data-produs="apel"><span>Vreau apelul pentru copilul meu · de la <span data-pretmin>49,99</span> lei</span></a>
       </form>
     </div>
   </div>
@@ -750,7 +741,7 @@
 <script>CONFIG.garantie = "Dacă nu ești mulțumit, îți dăm banii înapoi.";</script>
 <script src="pixel.js?v=4"></script>
 <script src="app.js?v=39"></script>
-<script src="salut.js?v=5"></script>
+<script src="salut.js?v=6"></script>
 <script src="cadou.js?v=11"></script>
 </body>
 </html>
