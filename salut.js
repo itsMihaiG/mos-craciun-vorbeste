@@ -67,7 +67,7 @@
     window.mosTrack?.("ViewContent", { content_name: "salut", content_category: "demo" });
 
     // Sunetul pornește din apăsarea părintelui (altfel iPhone-ul nu-l lasă să cânte după animație)
-    const url = local ? "assets/apel-demo.mp3" : "/api/salut?v=4&n=" + encodeURIComponent(n);
+    const url = local ? "assets/apel-demo.mp3" : "/api/salut?v=5&n=" + encodeURIComponent(n);
     let ok = true;
     audio.onerror = () => { ok = false; };
     audio.src = url;
@@ -78,7 +78,7 @@
     box.classList.remove("is-gasit");
     cauta.hidden = false;
     gasit.hidden = true;
-    citat.textContent = `„Ho, ho, ho! ${n}! Da, e pe Lista mea, la copiii cuminți!”`;
+    citat.textContent = `„Ho, ho, ho! ${n}! Da, ${n} e pe Lista mea, la copiii cuminți!”`;
     deschide();
     setTimeout(() => {
       box.classList.add("is-gasit");
