@@ -96,7 +96,7 @@
   $$("[data-numar]").forEach((e) => (e.textContent = D.numarApeluri || ""));
   $$(".js-rating").forEach((e) => (e.hidden = e.classList.contains("js-count") ? !(D.nota && D.numarApeluri) : !D.nota));
   $$(".js-count:not(.js-rating)").forEach((e) => (e.hidden = !D.numarApeluri));
-  if (!D.nota && !D.numarApeluri) $(".stats").hidden = true;
+  if (!D.nota && !D.numarApeluri && $(".stats")) $(".stats").hidden = true;
 
   // Numărătoarea până la Crăciun (25 decembrie, ora 00:00)
   (() => {
@@ -445,6 +445,28 @@
     return p.join(" ");
   }
 
+  // Numele copilului apare peste tot pe pagină ([data-nume] = textul de rezervă, ex. „copilul tău”)
+  const puneNume = (n) => $$("[data-nume]").forEach((e) => (e.textContent = n || e.dataset.nume || "copilul tău"));
+  window.mosPuneNume = (n) => {
+    f("nume").value = n;
+    f("nume").dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  // „Cartea Moșului” din dreapta formularului se scrie singură, din ce completează părintele (doar unde există)
+  function drawCarte() {
+    if (!$("#carte")) return;
+    const n = cap(val("nume"));
+    $("#carteNume").textContent = n ? (adult() ? n : `${n}, ${ageText(+val("varsta"))}`) : "…";
+    const laude = [...picked("laude").map((i) => $("span", i.closest("label")).textContent), val("laudaAlta")].filter(Boolean);
+    const sfat = [...picked("sfat").map((i) => $("span", i.closest("label")).textContent), val("sfatAlt")].filter(Boolean);
+    const rows = [];
+    if (laude.length) rows.push(["⭐", "Merită lăudat", laude.join(", ")]);
+    if (sfat.length) rows.push(["💪", "De exersat", sfat.join(", ")]);
+    if (val("cadou")) rows.push(["🎁", "Își dorește", val("cadou")]);
+    $("#carteList").innerHTML = rows.length
+      ? rows.map(([i, h, t]) => `<li><span>${i}</span><div><b>${h}</b>${esc(t)}</div></li>`).join("")
+      : `<li class="carte__gol"><span>✍️</span><div>Moșul notează aici tot ce îi spui despre ${esc(n || "copil")}.</div></li>`;
+  }
+
   // Rândurile cu ce s-a completat deja, fiecare cu „modifică”
   function drawSumar() {
     if (cur < 1 || cur > LAST) return (sumar.hidden = true);
@@ -565,6 +587,8 @@
     if (cur === LAST) nextBtn.textContent = pay();
     $("#copil2Fld").hidden = !doi();
     $$("[data-copil]").forEach((e) => (e.textContent = cap(val("nume")) || "copilul"));
+    drawCarte();
+    puneNume(cap(val("nume")));
     drawSumar();
     drawSummary();
     drawUpg();
@@ -663,7 +687,11 @@
 
   function validate(i) {
     let bad = false;
-    if (i === 0) bad = flag(f("nume"), val("nume").length < 2);
+    if (i === 0) {
+      bad = flag(f("nume"), val("nume").length < 2);
+      // Pagina principală cere e-mailul la primul pas (lângă nume); pe Moș Nicolae el e tot la ultimul pas
+      if (steps[0].contains(f("email"))) bad = flag(f("email"), !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val("email"))) || bad;
+    }
     if (i === 1) bad = flag(null, !picked("laude").length && !val("laudaAlta"), $(".err", steps[1]));
     if (i === 3) {
       const apel = ales().apel;

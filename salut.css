@@ -1,0 +1,144 @@
+/* salutul pe nume, Lista Moșului, Cartea Moșului, apelul Biancăi */
+.hero__nume{color:var(--gold);white-space:nowrap}
+.hero h1{max-width:10.5em}
+.ctarow--salut{grid-template-columns:minmax(0,560px) 1fr;margin-top:46px;align-items:end}
+
+.salut{background:#fff;color:var(--ink);border-radius:26px;padding:22px 24px 18px;box-shadow:0 18px 40px rgba(40,10,0,.28);border:3px solid var(--gold)}
+.salut__q{font-family:var(--script);font-size:27px;line-height:1.1;color:var(--red);margin-bottom:12px}
+.salut__row{display:flex;gap:10px}
+.salut__row input{flex:1;min-width:0;height:58px;border:2px solid #e2d7c6;border-radius:16px;padding:0 16px;font:600 19px/1 var(--body);color:var(--ink);background:#fffdf8}
+.salut__row input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(253,182,47,.25)}
+.salut__go{display:inline-flex;align-items:center;gap:10px;height:58px;padding:0 22px 0 12px;border:0;border-radius:16px;background:var(--red);color:#fff;font-weight:800;font-size:18px;white-space:nowrap;box-shadow:0 8px 18px rgba(178,34,34,.3);transition:transform .15s,background .15s}
+.salut__go:hover{background:#c22a2a;transform:translateY(-1px)}
+.salut__ico{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--gold);animation:salutPuls 1.8s ease-in-out infinite}
+.salut__ico svg{width:16px;height:16px;fill:var(--red-d);margin-left:2px}
+@keyframes salutPuls{50%{box-shadow:0 0 0 7px rgba(253,182,47,.25)}}
+.salut__err{display:block;color:#c8102e;font-weight:600;margin-top:6px}
+.salut__chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:12px;font-size:14px;color:var(--mute)}
+.salut__chips button{border:1.5px solid #e2d7c6;background:#fffaf0;border-radius:99px;padding:5px 13px;font-weight:700;font-size:14px;color:var(--red-d)}
+.salut__chips button:hover{border-color:var(--gold);background:#fff3d6}
+.salut__free{margin-top:12px;font-size:14px;color:var(--mute)}
+.salut__free b{color:var(--ink)}
+.ctarow--salut .samples{align-self:end}
+.ctacol{display:flex;flex-direction:column;align-items:flex-start;gap:16px;align-self:end}
+@media (min-width:600px){.ctacol .cta{font-size:26px;height:80px;padding:18px 40px 18px 112px}}
+.ctarow--salut .stats{grid-column:1/-1}
+.garant{grid-column:1/-1;list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 28px;font-size:15px;color:var(--ink)}
+.garant b{font-weight:700}
+.sample{text-decoration:none}
+
+/* Lista Moșului (fereastra cu pergamentul) */
+.lista{border:0;padding:0;width:min(92vw,430px);max-height:94vh;border-radius:26px;overflow:hidden auto;background:#fff;color:var(--ink);box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.lista::backdrop{background:rgba(20,6,4,.82)}
+.lista__x{position:absolute;right:12px;top:12px;z-index:3;width:38px;height:38px;border:0;border-radius:50%;background:rgba(40,16,8,.75);color:#fff;font-size:24px;line-height:1}
+.lista__perg{position:relative;height:210px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#f3dfb2 0,#e2c48b 70%,#c9a466 100%)}
+.lista__rand{position:absolute;inset:0;padding:6px 18px;font-family:var(--script);font-size:19px;line-height:30px;color:rgba(80,45,10,.55);text-align:center;animation:listaScroll 2.6s cubic-bezier(.3,.1,.3,1) forwards}
+.lista__rand p{white-space:nowrap}
+@keyframes listaScroll{from{transform:translateY(0)}to{transform:translateY(-520px)}}
+.lista__lum{position:absolute;left:0;right:0;top:50%;height:46px;margin-top:-23px;background:linear-gradient(90deg,transparent,rgba(255,250,225,.95) 20%,rgba(255,250,225,.95) 80%,transparent);box-shadow:0 0 30px 12px rgba(255,240,190,.6);animation:listaLum .9s ease-in-out infinite alternate}
+@keyframes listaLum{to{opacity:.65}}
+.lista__nume{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%) scale(.6);text-align:center;font-family:var(--script);font-weight:400;font-size:48px;color:#3b1c06;opacity:0}
+.lista__stamp{position:absolute;right:22px;bottom:18px;padding:4px 14px;border:4px solid #c8102e;border-radius:10px;color:#c8102e;font-weight:800;font-size:24px;letter-spacing:.06em;transform:rotate(-12deg) scale(2.4);opacity:0}
+.lista.is-gasit .lista__rand{opacity:.25}
+.lista.is-gasit .lista__lum{animation:none;opacity:1}
+.lista.is-gasit .lista__nume{opacity:1;transform:translateY(-50%) scale(1);transition:all .45s cubic-bezier(.2,1.4,.4,1)}
+.lista.is-gasit .lista__stamp{opacity:.92;transform:rotate(-12deg) scale(1);transition:all .3s cubic-bezier(.3,1.6,.5,1) .45s}
+.lista__jos{padding:20px 22px 22px;text-align:center}
+.lista__cauta h3,.lista__gasit h3{font-family:var(--serif);font-size:24px;line-height:1.2;color:#2a1508}
+.lista__gasit h3 span{color:var(--red)}
+.lista__cauta p{margin-top:6px;color:var(--mute)}
+.lista__voce{display:flex;gap:12px;align-items:center;text-align:left;margin-top:14px;padding:12px;border-radius:16px;background:#fff6e2;border:1.5px solid #f1dcae}
+.lista__voce img{width:54px;height:54px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--gold)}
+.lista__voce small{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;color:#9a6b1d}
+.lista__voce em{display:block;margin-top:6px;font-family:var(--script);font-style:normal;font-size:17px;color:#5a3410}
+.lista__play{display:flex;align-items:center;gap:10px;margin-top:5px;border:0;border-radius:99px;background:var(--red);color:#fff;padding:6px 16px 6px 6px;font-size:14px;text-align:left}
+.lista__play>span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;flex:none}
+.lista__play svg{width:14px;height:14px;fill:var(--red)}
+.lista__play.is-playing{background:#8e1010}
+.lista__txt{margin-top:14px;font-size:15px;line-height:1.5;color:#4a4a4a}
+.lista__go{display:flex;margin-top:14px;white-space:normal;text-align:center;font-size:19px;padding:16px 20px}
+.lista__safe{margin-top:10px;font-size:13px;color:var(--mute)}
+
+/* Cartea Moșului, lângă formular */
+.carte{width:100%;text-align:left;margin-top:26px;border-radius:18px;padding:16px 18px;background:linear-gradient(#fdf3dc,#f5e2b8);color:#3b1c06;box-shadow:0 10px 26px rgba(0,0,0,.25);transform:rotate(-1deg)}
+.carte__h{font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#9a6b1d}
+.carte__nume{font-family:var(--script);font-size:30px;line-height:1.15;margin-top:4px;color:#7a1a0a}
+.carte__list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px;font-size:14px;line-height:1.4}
+.carte__list li{display:flex;gap:9px}
+.carte__list b{display:block;font-size:12px;color:#9a6b1d;text-transform:uppercase;letter-spacing:.04em}
+.carte__gol{color:#8a6a40;font-style:italic}
+.carte__sub{display:block;margin-top:10px;font-size:12px;color:#9a7a50}
+.form__garant{margin-top:10px;text-align:center;font-size:13px;color:var(--mute)}
+.side.is-summary .carte{display:none}
+
+/* Apelul Biancăi */
+.exemplu{background:#fff;padding:70px 0}
+.exemplu__in{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
+.exemplu .call__eyebrow{color:var(--red);font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:14px;margin-bottom:8px}
+.exemplu__sub{margin-top:16px;font-size:18px;line-height:1.5;color:#444}
+.exemplu__player{display:flex;align-items:center;gap:14px;margin-top:24px;padding:12px 18px 12px 12px;border-radius:99px;background:var(--leaf-d);color:#fff}
+.exemplu__play{display:grid;place-items:center;width:52px;height:52px;flex:none;border:0;border-radius:50%;background:var(--gold)}
+.exemplu__play svg{width:20px;height:20px;fill:var(--red-d)}
+.exemplu__bar{flex:1;height:8px;border-radius:9px;background:rgba(255,255,255,.25);cursor:pointer;overflow:hidden}
+.exemplu__bar i{display:block;height:100%;width:0;background:var(--gold)}
+.exemplu__t{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.exemplu__moms{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.exemplu__moms li{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:var(--cream);border:2px solid transparent;cursor:pointer;transition:border-color .2s,background .2s}
+.exemplu__moms li:hover{border-color:#efd9a8}
+.exemplu__moms li.is-on{border-color:var(--gold);background:#fff4d8}
+.exemplu__moms b{flex:none;min-width:46px;padding:3px 8px;border-radius:8px;background:var(--red);color:#fff;font-size:13px;text-align:center}
+.exemplu__moms span{font-size:16px;line-height:1.45}
+
+@media (max-width:599px){
+  .ctarow--salut{grid-template-columns:1fr;margin-top:26px;gap:14px}
+  .salut{padding:18px 16px 14px;border-radius:22px}
+  .salut__q{font-size:23px}
+  .salut__row{flex-direction:column}
+  .salut__row input{height:54px}
+  .salut__go{justify-content:center;height:56px}
+  .garant{font-size:14px;gap:6px}
+  .ctarow--salut .samples{justify-self:stretch;width:100%;order:2}
+  .ctarow--salut .samples .sample{background:#fffcf5;border-color:#e6d7ba;color:var(--leaf-d)}
+  .ctarow--salut .garant{order:3}
+  .ctarow--salut .salut{order:0}
+  .ctacol{align-items:stretch;order:1}  .ctarow--salut .stats{order:2}
+  .exemplu{padding:46px 0}
+  .exemplu__in{grid-template-columns:1fr;gap:26px}
+  .lista__perg{height:180px}
+}
+@media (max-height:720px){.lista__perg{height:150px}.lista__nume{font-size:40px}.lista__stamp{font-size:19px;bottom:10px}.lista__jos{padding-top:14px}}
+
+/* Secțiunea „Ascultă ce îi spune Moșul lui …” (previzualizarea gratuită) */
+.prev{padding:64px 0;background:linear-gradient(#fff,var(--cream))}
+.prev__card{display:grid;grid-template-columns:280px 1fr;gap:44px;align-items:center;max-width:960px;margin:0 auto;padding:36px 44px;border-radius:32px;background:radial-gradient(circle at 15% 30%,#3d1a0f 0,var(--warm) 70%);color:#fff;box-shadow:0 26px 60px rgba(40,10,0,.3);position:relative;overflow:hidden}
+.prev__card::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 10%,rgba(253,182,47,.18),transparent 45%);pointer-events:none}
+.prev__mos{position:relative;justify-self:center}
+.prev__mos img{width:240px;height:240px;border-radius:50%;object-fit:cover;border:6px solid var(--gold);box-shadow:0 0 0 0 rgba(253,182,47,.5);animation:prevRing 2.4s ease-out infinite}
+@keyframes prevRing{70%{box-shadow:0 0 0 22px rgba(253,182,47,0)}100%{box-shadow:0 0 0 0 rgba(253,182,47,0)}}
+.prev__wave{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;height:34px;padding:0 14px;border-radius:99px;background:var(--red);border:3px solid var(--warm)}
+.prev__wave i{width:4px;height:60%;border-radius:2px;background:#fff;animation:wave 1.1s ease-in-out infinite}
+.prev__wave i:nth-child(2n){animation-delay:.2s}.prev__wave i:nth-child(3n){animation-delay:.45s}
+.prev .salut{background:none;border:0;box-shadow:none;padding:0;color:#fff;position:relative;z-index:1}
+.prev__badge{display:inline-block;padding:6px 14px;border-radius:99px;background:rgba(253,182,47,.16);border:1px solid rgba(253,182,47,.5);color:var(--gold);font-weight:700;font-size:14px}
+.prev__h{font-family:var(--script);font-weight:400;font-size:44px;line-height:1.08;margin:14px 0 8px}
+.prev__nume{color:var(--gold)}
+.prev .salut__q{color:#f3dcc0;font-family:var(--body);font-size:17px;font-weight:600;margin-bottom:14px}
+.prev .salut__row input{border-color:transparent;background:#fff}
+.prev .salut__go{background:var(--gold);color:var(--red-d);box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.prev .salut__go:hover{background:#ffc552}
+.prev .salut__ico{background:var(--red)}
+.prev .salut__ico svg{fill:#fff}
+.prev .salut__chips{color:#e7cfb4}
+.prev .salut__chips button{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3);color:#fff}
+.prev .salut__chips button:hover{background:rgba(255,255,255,.18);border-color:var(--gold)}
+.prev .salut__free{color:#d9c0a3}
+.prev .salut__err{color:#ffb4a8}
+@media (max-width:599px){
+  .prev{padding:40px 0}
+  .prev__card{grid-template-columns:1fr;gap:26px;padding:28px 18px 24px;border-radius:24px;text-align:center}
+  .prev__mos img{width:150px;height:150px;border-width:5px}
+  .prev__h{font-size:34px}
+  .prev .salut__row{flex-direction:column}
+  .prev .salut__go{justify-content:center}
+  .prev .salut__chips{justify-content:center}
+}

@@ -8,8 +8,9 @@
 <meta property="og:title" content="Un telefon de la Moș Crăciun">
 <meta property="og:description" content="Moșul îl sună pe copilul tău, îi spune pe nume și îl întreabă ce își dorește de Crăciun.">
 <meta property="og:image" content="https://moscraciunvorbeste.ro/assets/hero-copil.jpg">
-<meta property="og:url" content="https://moscraciunvorbeste.ro/">
+
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://moscraciunvorbeste.ro/">
 <meta property="og:locale" content="ro_RO">
 <link rel="canonical" href="https://moscraciunvorbeste.ro/">
 <meta name="theme-color" content="#b22222">
@@ -33,7 +34,8 @@
   addEventListener("resize", z);
 })();
 </script>
-<link rel="stylesheet" href="styles.css?v=19">
+<link rel="stylesheet" href="styles.css?v=20">
+<link rel="stylesheet" href="salut.css?v=1">
 </head>
 <body>
 
@@ -77,7 +79,7 @@
 
   <section class="hero wrap">
     <svg class="spark spark--a" aria-hidden="true"><use href="#spark"/></svg>
-    <h1>Anul ăsta, Moșul îi știe numele!</h1>
+    <h1>Moș Crăciun vrea să vorbească cu <span class="hero__nume" data-nume="copilul tău">copilul tău</span>!</h1>
     <svg class="spark spark--b" aria-hidden="true"><use href="#spark"/></svg>
     <p><strong>Moș Crăciun îl sună pe copilul tău</strong> și îl strigă pe nume. Completezi în 2 minute, apeși linkul din e-mail și telefonul sună.</p>
   </section>
@@ -146,7 +148,7 @@
       <li><b>În 24 de ore</b><span>videoclipul vine pe e-mail</span></li>
       <li><b>Când vrei tu</b><span>apeși în e-mail și Moșul sună</span></li>
       <li><b>Refacem gratuit</b><span>dacă greșește numele</span></li>
-      <li><b>Banii înapoi</b><span>dacă nu ajunge la el</span></li>
+      <li><b>Banii înapoi</b><span>dacă nu ești mulțumit</span></li>
     </ul>
   </div>
 </section>
@@ -235,6 +237,35 @@
   </div>
 </section>
 
+<!-- ASCULTĂ-L PE MOȘ: salutul gratuit pe numele copilului -->
+<section class="prev" id="asculta">
+  <div class="wrap">
+    <div class="prev__card">
+      <div class="prev__mos">
+        <img src="assets/mos.jpg" alt="Moș Crăciun" width="320" height="320" loading="lazy">
+        <span class="prev__wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+      <form class="salut" id="salutForm" autocomplete="off" novalidate>
+        <span class="prev__badge">🎧 Gratuit · ascultă înainte să comanzi</span>
+        <h2 class="prev__h">Ascultă ce îi spune Moșul lui <span class="prev__nume" data-nume="copilul tău">copilul tău</span></h2>
+        <p class="salut__q">Ho, ho, ho! Pe cine să caut pe Listă?</p>
+        <div class="salut__row">
+          <input id="salutNume" type="text" maxlength="30" placeholder="Prenumele copilului, ex. Ana" aria-label="Prenumele copilului" enterkeyhint="go">
+          <button type="submit" class="salut__go">
+            <span class="salut__ico" aria-hidden="true"><svg><use href="#play"/></svg></span>
+            Ascultă-l pe Moș
+          </button>
+        </div>
+        <small class="salut__err" id="salutErr" hidden>Scrie prenumele copilului (doar litere).</small>
+        <p class="salut__chips">Sau apasă pe un nume:
+          <button type="button" data-nume-demo="Maria">Maria</button><button type="button" data-nume-demo="Andrei">Andrei</button><button type="button" data-nume-demo="Sofia">Sofia</button><button type="button" data-nume-demo="David">David</button>
+        </p>
+        <p class="salut__free">Moșul îl caută pe Listă și îl salută pe nume, cu vocea de la telefon.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
 <!-- PRODUSE -->
 <section class="prod" id="produse">
   <div class="wrap">
@@ -245,7 +276,7 @@
     <p class="prod__incl"><b>Toate includ:</b>
       <span data-bonus>🎁 <span></span></span>
       <span>✓ Refacem gratuit dacă greșește numele</span>
-      <span>✓ Banii înapoi dacă nu ajunge la el</span>
+      <span>✓ Banii înapoi dacă nu ești mulțumit</span>
       <span>✓ Plată cu cardul prin Stripe, fără abonament</span>
     </p>
   </div>
@@ -269,6 +300,10 @@
 
       <!-- Pas 1 -->
       <fieldset class="step is-on" data-step="0">
+        <label class="fld"><span data-k="Cum îl cheamă pe copil?" data-a="Numele persoanei">Cum îl cheamă pe copil?</span>
+          <input name="nume" type="text" autocomplete="off" maxlength="30" placeholder="Scrie prenumele" required>
+          <small class="err" hidden>Scrie prenumele copilului.</small>
+        </label>
         <div class="fld">Pentru cine e surpriza?
           <div class="pick pick--sm">
             <label><input type="radio" name="pentru" value="copil" checked><span>🧒 Un copil</span></label>
@@ -289,9 +324,11 @@
             <input type="hidden" name="varsta" value="5">
           </div>
         </div>
-        <label class="fld"><span data-k="Numele copilului" data-a="Numele persoanei">Numele copilului</span>
-          <input name="nume" type="text" autocomplete="off" maxlength="30" placeholder="Scrie prenumele" required>
-          <small class="err" hidden>Scrie prenumele copilului.</small>
+        <label class="fld">✉️ Unde îți trimitem linkul apelului?
+          <small class="sub" id="emailSub">Adresa ta de e-mail. Verifică să fie scrisă corect.</small>
+          <input name="email" type="email" autocomplete="email" placeholder="nume@exemplu.ro" required>
+          <small class="err" hidden>Scrie o adresă de e-mail validă.</small>
+          <small class="sub" id="emailHint" hidden style="color:#c8102e;font-weight:600"></small>
         </label>
         <div class="voc" id="vocBox" hidden>
           <label for="voc">📞 Așa îl strigă Moș Crăciun:</label>
@@ -362,12 +399,6 @@
             <input name="telefon" type="tel" autocomplete="tel" placeholder="07xx xxx xxx" required>
             <small class="err" hidden>Scrie un număr valid, ex. 07xx xxx xxx. Pentru altă țară, cu prefix (ex. +39…).</small>
           </label>
-          <label class="fld">✉️ E-mailul tău
-            <small class="sub" id="emailSub">Îți trimitem linkul apelului pe mail.</small>
-            <input name="email" type="email" autocomplete="email" placeholder="nume@exemplu.ro" required>
-            <small class="err" hidden>Scrie o adresă de e-mail validă.</small>
-            <small class="sub" id="emailHint" hidden style="color:#c8102e;font-weight:600"></small>
-          </label>
         </div>
         <div class="upg" id="upg" hidden></div>
         <div class="bumps" id="extras"></div>
@@ -397,7 +428,8 @@
         <button type="button" class="back" id="backBtn" hidden>Înapoi</button>
       </div>
       <p class="form__note" id="formNote"><i></i><span>Plătești abia la ultimul pas</span></p>
-      <p class="form__safe" id="safe" hidden>🛡️ <b>Banii înapoi</b> dacă Moșul nu ajunge la copil · Plată securizată: card, Apple Pay sau Google Pay</p>
+      <p class="form__garant">🛡️ Nu ești mulțumit? Îți dăm banii înapoi. · 🔒 Plată o singură dată, fără abonament</p>
+      <p class="form__safe" id="safe" hidden>🛡️ <b>Banii înapoi</b> dacă nu ești mulțumit · Plată securizată: card, Apple Pay sau Google Pay</p>
       <p class="fine" id="fine" hidden>Prin trimiterea comenzii ești de acord cu <a href="termeni.html" target="_blank">termenii și condițiile</a> și cu <a href="confidentialitate.html" target="_blank">politica de confidențialitate</a>. Convorbirea este purtată de inteligență artificială: vocea și răspunsurile lui Moș Crăciun sunt generate automat.</p>
     </form>
 
@@ -413,6 +445,12 @@
           Ascultă-l pe Moș Crăciun
           <span class="sample__wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
         </button>
+      </div>
+      <div class="carte" id="carte">
+        <p class="carte__h">📖 Cartea Moșului</p>
+        <p class="carte__nume" id="carteNume">…</p>
+        <ul class="carte__list" id="carteList"></ul>
+        <small class="carte__sub">Se scrie singură, pe măsură ce completezi.</small>
       </div>
       <div class="knows" id="knows">
         <p class="knows__h" id="knowsH">Ce conține</p>
@@ -560,7 +598,7 @@
           <li>Dacă nu răspunde, Moșul mai sună de două ori</li>
         </ul>
       </div>
-      <a class="btn btn--big" href="#comanda" data-produs="apel"><span>Vreau apelul · <span data-pret-apel>49,99</span> RON</span></a>
+      <a class="btn btn--big" href="#comanda" data-produs="apel"><span>Vreau apelul pentru <span data-nume="copilul meu">copilul meu</span> · <span data-pret-apel>49,99</span> RON</span></a>
     </div>
     <div class="call__phone" aria-hidden="true">
       <div class="phone">
@@ -670,6 +708,36 @@
   <a class="btn" href="#comanda" id="stickyGo">Comandă</a>
 </div>
 
+<dialog class="lista" id="lista" aria-label="Moșul caută pe Listă">
+  <button type="button" class="lista__x" aria-label="Închide">×</button>
+  <div class="lista__perg" aria-hidden="true">
+    <div class="lista__rand" id="listaRand"></div>
+    <div class="lista__lum"></div>
+    <b class="lista__nume" id="listaNume"></b>
+    <span class="lista__stamp">PE LISTĂ</span>
+  </div>
+  <div class="lista__jos">
+    <div class="lista__cauta" id="listaCauta">
+      <h3>Moșul caută pe Listă…</h3>
+      <p>Lista e lungă, dar Moșul vede bine.</p>
+    </div>
+    <div class="lista__gasit" id="listaGasit" hidden>
+      <h3><span data-nume="">Luca</span> e pe Lista Moșului!</h3>
+      <div class="lista__voce">
+        <img src="assets/mos.jpg" alt="" width="54" height="54">
+        <div>
+          <small>VOCEA LUI MOȘ CRĂCIUN</small>
+          <button type="button" class="lista__play" id="listaPlay"><span><svg aria-hidden="true"><use href="#play"/></svg></span><b>Ascultă salutul pentru <span data-nume="">Luca</span></b></button>
+          <em id="listaCitat"></em>
+        </div>
+      </div>
+      <p class="lista__txt">Ăsta a fost doar salutul. La telefon, Moșul vorbește cu <span data-nume="">Luca</span> aproape 5 minute: îi spune ce a făcut bine, îl ascultă și îl întreabă ce își dorește.</p>
+      <a class="btn btn--big lista__go" href="#comanda" data-produs="apel"><span>Vreau apelul pentru <span data-nume="">Luca</span> · de la <span data-pretmin>49,99</span> lei</span></a>
+      <p class="lista__safe">🛡️ Nu ești mulțumit? Îți dăm banii înapoi. · Sună când vrei tu, până la Crăciun.</p>
+    </div>
+  </div>
+</dialog>
+
 <dialog class="vbox" id="vbox" aria-label="Videoclip de la Moș Crăciun">
   <button type="button" class="vbox__x" aria-label="Închide">×</button>
   <video playsinline controls preload="none"></video>
@@ -677,8 +745,10 @@
 </dialog>
 
 <script src="config.js?v=19"></script>
+<script>CONFIG.garantie = "Dacă nu ești mulțumit, îți dăm banii înapoi.";</script>
 <script src="pixel.js?v=4"></script>
-<script src="app.js?v=38"></script>
+<script src="app.js?v=39"></script>
+<script src="salut.js?v=1"></script>
 <script src="cadou.js?v=11"></script>
 </body>
 </html>
