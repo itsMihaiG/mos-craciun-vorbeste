@@ -67,7 +67,7 @@
     window.mosTrack?.("ViewContent", { content_name: "salut", content_category: "demo" });
 
     // Sunetul pornește din apăsarea părintelui (altfel iPhone-ul nu-l lasă să cânte după animație)
-    const url = local ? "assets/apel-demo.mp3" : "/api/salut?v=3&n=" + encodeURIComponent(n);
+    const url = local ? "assets/apel-demo.mp3" : "/api/salut?v=4&n=" + encodeURIComponent(n);
     let ok = true;
     audio.onerror = () => { ok = false; };
     audio.src = url;
